@@ -85,7 +85,8 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 }
 #endif
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON *)
 cjson_app_cJSON_ParseJSONCWithLengthOpts(const char *value, size_t buffer_length, cjson_app_jsonc_status *status,
                                          size_t *error_offset)
@@ -168,7 +169,8 @@ cjson_app_cJSON_ParseJSONCWithLengthOpts(const char *value, size_t buffer_length
     return result;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_ParseJSONCWithLength(const char *value, size_t buffer_length)
 {
     cjson_app_jsonc_status status;

@@ -34,13 +34,61 @@
    配列境界には整数定数式が必要なため、static const ではなくマクロで表す。 */
 #define DECIMAL_TEXT_BUFFER_SIZE 32
 
+/**
+ *  @brief          トークンが `-?[0-9]+` に完全一致するかを判定します。
+ *  @param[in]      token         検査するトークン。NULL を渡せます。
+ *  @param[in]      length        @p token の長さ。
+ *  @param[out]     negative_out  負号があれば真。完全一致したときだけ書き込みます。呼び出し元は非 NULL を渡します。
+ *  @return         完全一致すれば真、そうでなければ偽。
+ *
+ *  小数点、指数、符号の `+`、空白を含むトークン、`-` だけのトークン、空のトークンは
+ *  すべて偽になります。
+ */
 static cJSON_bool is_plain_integer_token(const char *token, const size_t length, cJSON_bool *negative_out);
+
+/**
+ *  @brief          符号付き整数の項目を生成する共通処理です。
+ *  @param[in]      value  保持する値。
+ *  @return         生成した項目。生成または表記の保持に失敗した場合は NULL。
+ *
+ *  cjson_app_cJSON_CreateNumber((double)value) で valuedouble / valueint を上流と同じ規則で
+ *  設定したうえで、正規化した十進表記を valuestring へ設定します。value を double へ
+ *  変換する時点で 2^53 を超える値の精度は失われますが、これは既存の cjson_app_cJSON_CreateNumber
+ *  と同じ挙動であり意図的です。正確な値は valuestring 側で保持します。
+ */
 static cJSON *create_signed_integer(const int64_t value);
 static cJSON *create_unsigned_integer(const uint64_t value);
+
+/**
+ *  @brief          正確な整数、または整数値の valuedouble から符号付き 64bit 値を取り出します。
+ *  @param[in]      item       対象。NULL を渡せます。
+ *  @param[out]     value_out  取り出した値。取り出せたときだけ書き込みます。呼び出し元は非 NULL を渡します。
+ *  @return         取り出せれば真、そうでなければ偽。
+ *
+ *  1. cjson_internal_integer_text が非 NULL なら、その表記を再解釈して返します。
+ *  2. NULL なら、valuedouble が整数であり int64_t の範囲に収まる場合だけ変換します。
+ */
 static cJSON_bool try_get_signed(const cJSON *item, int64_t *value_out);
 static cJSON_bool try_get_unsigned(const cJSON *item, uint64_t *value_out);
+
+/**
+ *  @brief          `try_get_signed` の結果を、目的の型の表現範囲で検査します。
+ *  @param[in]      item       対象。NULL を渡せます。
+ *  @param[in]      min_value  目的の型の最小値。
+ *  @param[in]      max_value  目的の型の最大値。
+ *  @param[out]     value_out  範囲に収まった値。範囲に収まったときだけ書き込みます。呼び出し元は非 NULL を渡します。
+ *  @return         範囲に収まれば真、そうでなければ偽。
+ */
 static cJSON_bool get_signed_ranged(const cJSON *item, const int64_t min_value, const int64_t max_value,
                                     int64_t *value_out);
+
+/**
+ *  @brief          `try_get_unsigned` の結果を、目的の型の表現範囲で検査します。
+ *  @param[in]      item       対象。NULL を渡せます。
+ *  @param[in]      max_value  目的の型の最大値。
+ *  @param[out]     value_out  範囲に収まった値。範囲に収まったときだけ書き込みます。呼び出し元は非 NULL を渡します。
+ *  @return         範囲に収まれば真、そうでなければ偽。
+ */
 static cJSON_bool get_unsigned_ranged(const cJSON *item, const uint64_t max_value, uint64_t *value_out);
 
 /* int64_t の表現範囲の上限を 1 超えた値 (2^63)。double として正確に表現できるため、
@@ -50,6 +98,8 @@ static const double s_int64_upper_exclusive = 9223372036854775808.0;
 
 /* uint64_t の表現範囲の上限を 1 超えた値 (2^64)。考え方は s_int64_upper_exclusive と同じ。 */
 static const double s_uint64_upper_exclusive = 18446744073709551616.0;
+
+/* Doxygen コメントは、宣言に記載 */
 
 cJSON_bool cjson_internal_integer_store_text(cJSON *item, const char *token, const size_t length)
 {
@@ -128,6 +178,8 @@ cJSON_bool cjson_internal_integer_store_text(cJSON *item, const char *token, con
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 const char *cjson_internal_integer_text(const cJSON *item)
 {
     if ((!cjson_app_cJSON_IsNumber(item)) || (item->valuestring == NULL))
@@ -176,6 +228,8 @@ const char *cjson_internal_integer_text(const cJSON *item)
     return item->valuestring;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 void cjson_internal_integer_clear(cJSON *item)
 {
     if (!cjson_app_cJSON_IsNumber(item))
@@ -196,50 +250,70 @@ void cjson_internal_integer_clear(cJSON *item)
     }
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_HasExactInteger(const cJSON *item)
 {
     return (cJSON_bool)(cjson_internal_integer_text(item) != NULL);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_CreateInt8(const int8_t value)
 {
     return create_signed_integer((int64_t)value);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_CreateUInt8(const uint8_t value)
 {
     return create_unsigned_integer((uint64_t)value);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_CreateInt16(const int16_t value)
 {
     return create_signed_integer((int64_t)value);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_CreateUInt16(const uint16_t value)
 {
     return create_unsigned_integer((uint64_t)value);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_CreateInt32(const int32_t value)
 {
     return create_signed_integer((int64_t)value);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_CreateUInt32(const uint32_t value)
 {
     return create_unsigned_integer((uint64_t)value);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_CreateInt64(const int64_t value)
 {
     return create_signed_integer(value);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON *) cjson_app_cJSON_CreateUInt64(const uint64_t value)
 {
     return create_unsigned_integer(value);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt8Value(const cJSON *item, int8_t *value_out)
 {
@@ -256,6 +330,8 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt8Value(const cJSON *item, int8_t 
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt8Value(const cJSON *item, uint8_t *value_out)
 {
     uint64_t value;
@@ -270,6 +346,8 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt8Value(const cJSON *item, uint8_
     }
     return true;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt16Value(const cJSON *item, int16_t *value_out)
 {
@@ -286,6 +364,8 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt16Value(const cJSON *item, int16_
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt16Value(const cJSON *item, uint16_t *value_out)
 {
     uint64_t value;
@@ -300,6 +380,8 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt16Value(const cJSON *item, uint1
     }
     return true;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt32Value(const cJSON *item, int32_t *value_out)
 {
@@ -316,6 +398,8 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt32Value(const cJSON *item, int32_
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt32Value(const cJSON *item, uint32_t *value_out)
 {
     uint64_t value;
@@ -330,6 +414,8 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt32Value(const cJSON *item, uint3
     }
     return true;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt64Value(const cJSON *item, int64_t *value_out)
 {
@@ -346,6 +432,8 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt64Value(const cJSON *item, int64_
     return true;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt64Value(const cJSON *item, uint64_t *value_out)
 {
     uint64_t value;
@@ -361,12 +449,8 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt64Value(const cJSON *item, uint6
     return true;
 }
 
-/**
- *  @brief          トークンが `-?[0-9]+` に完全一致するかを判定します。
- *
- *  小数点、指数、符号の `+`、空白を含むトークン、`-` だけのトークン、空のトークンは
- *  すべて偽になります。呼び出し元は @p negative_out に非 NULL を渡します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static cJSON_bool is_plain_integer_token(const char *token, const size_t length, cJSON_bool *negative_out)
 {
     if ((token == NULL) || (length == 0U))
@@ -401,14 +485,8 @@ static cJSON_bool is_plain_integer_token(const char *token, const size_t length,
     return true;
 }
 
-/**
- *  @brief          符号付き整数の項目を生成する共通処理です。
- *
- *  cjson_app_cJSON_CreateNumber((double)value) で valuedouble / valueint を上流と同じ規則で
- *  設定したうえで、正規化した十進表記を valuestring へ設定します。value を double へ
- *  変換する時点で 2^53 を超える値の精度は失われますが、これは既存の cjson_app_cJSON_CreateNumber
- *  と同じ挙動であり意図的です。正確な値は valuestring 側で保持します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static cJSON *create_signed_integer(const int64_t value)
 {
     cJSON *item = cjson_app_cJSON_CreateNumber((double)value);
@@ -450,12 +528,8 @@ static cJSON *create_unsigned_integer(const uint64_t value)
     return item;
 }
 
-/**
- *  @brief          正確な整数、または整数値の valuedouble から符号付き 64bit 値を取り出します。
- *
- *  1. cjson_internal_integer_text が非 NULL なら、その表記を再解釈して返します。
- *  2. NULL なら、valuedouble が整数であり int64_t の範囲に収まる場合だけ変換します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static cJSON_bool try_get_signed(const cJSON *item, int64_t *value_out)
 {
     if (!cjson_app_cJSON_IsNumber(item))
@@ -555,9 +629,8 @@ static cJSON_bool try_get_unsigned(const cJSON *item, uint64_t *value_out)
     return true;
 }
 
-/**
- *  @brief          try_get_signed の結果を、目的の型の表現範囲で検査します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static cJSON_bool get_signed_ranged(const cJSON *item, const int64_t min_value, const int64_t max_value,
                                     int64_t *value_out)
 {
@@ -576,9 +649,8 @@ static cJSON_bool get_signed_ranged(const cJSON *item, const int64_t min_value, 
     return true;
 }
 
-/**
- *  @brief          try_get_unsigned の結果を、目的の型の表現範囲で検査します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static cJSON_bool get_unsigned_ranged(const cJSON *item, const uint64_t max_value, uint64_t *value_out)
 {
     uint64_t value;
