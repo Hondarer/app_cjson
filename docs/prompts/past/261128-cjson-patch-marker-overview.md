@@ -9,7 +9,7 @@
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。この文書と、ユーザーが編集した最新の検討用 Markdown を読み直し、作業 WBS の `← **CURRENT**` の項目から再開します。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があり、どこまで進んでいたかは文書だけでは分かりません。対象成果物の内容を確認して実施済みの範囲を特定してから、作業を再開してください。`← **CURRENT**` がなく、作業 WBS がすべて完了 (✅) であれば、この案件の合意フローは完了しています。
 -->
 
-# cJSON パッチ 0003 の適用をビルド時に検査する仕組み 全体管理
+# 261128 cJSON パッチ マーカー 全体管理
 
 ファイル名: `261128-cjson-patch-marker-overview.md`
 
@@ -90,7 +90,7 @@
 
 - `AGENTS.md` (リポジトリ ルート、2026-11-28 時点のワーク ツリー)
 - `app/cjson/AGENTS.md` (2026-11-28 時点のワーク ツリー)
-- `app/cjson/docs/prompts/current/261126-cjson-patch-check-backlog.md` (対策元の残課題一覧 BL-001、2026-11-26 作成)
+- `app/cjson/docs/prompts/past/261126-cjson-patch-check-backlog.md` (対策元の残課題一覧 BL-001、2026-11-26 作成)
 - `app/cjson/patches/README.md`、`0001-windows-dll-import-default.patch`、`0002-exact-integer-hooks.patch`、`0003-thread-local-global-error.patch`
 - `app/cjson/makepart.mk`、`app/cjson/appdeps.mk`、`app/cjson/bin_internal/extract_package.py`
 - `framework/makefw/bin_internal/apply_patches.py`、`framework/makefw/bin_internal/generate_symbol_namespace.py`
