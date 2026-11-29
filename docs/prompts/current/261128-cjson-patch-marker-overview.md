@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-11-29 03:02:00 JST
-最終更新エージェント: agy / セッション ID: a9536170-add8-45c9-a458-9b5dcbc3132a
+最終更新日時: 2026-11-29 22:59:00 JST
+最終更新エージェント: grok / セッション ID: 01a22791-0695-71a3-aa8b-f75885b2898f
 稼働 OS: Linux (WSL)
 上流文書: `261126-cjson-patch-check-backlog.md` (対策元の残課題一覧、BL-001)。削除されている場合があります。
 下流文書: `261128-cjson-patch-marker-discussion.md` (検討用 Markdown)、`261128-cjson-patch-marker-lightadr.md` (簡易 ADR)、`261128-cjson-patch-marker-design.md` (最終仕様)、`261128-cjson-patch-marker-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -169,6 +169,7 @@
 | 2026-11-28 13:22 | フェーズ 4 第 1 段完了・第 2 段待ち | WBS 4.2、4.6.1、4.6.2、4.7.1、4.7.2、4.7.3 を完了。別作業が `app/cplat` 等を並行ビルド中のため、ビルドへ影響する WBS 4.1、4.3、4.4、4.5、4.8 以降は第 2 段待ちとして停止 |
 | 2026-11-28 18:08 | フェーズ 4 第 2 段完了・第 3 ゲート待ち | WBS 4.1、4.3、4.4.x、4.5、4.8 〜 4.11 およびレビュー指摘 (`cJSON_PatchCheck.h` の `#error` / `static_assert` メッセージの日本語化と `test_patch_marker_check.py` の追従) を完了。4 app のビルド・テスト・`.warn` 確認・`app/cjson/bin_test`・scratchpad でのパッチ未適用検証をすべて通過し、第 3 ゲート (成果物の承認の受付) で停止 |
 | 2026-11-29 03:02 | CI・Windows 検証結果の追記 | CI run 46130821391 (2026-11-28、`main` `499a18f8`) と Windows 側の Claude Code セッションでの確認結果 (`app/cjson`、`app/cplat`、`app/porter`、`app/struct-meta`、および成果物コミット `0470f8c` / `953a780` / `499a18f8`) を「反映と検証の記録」へ追記。WBS 5.2 (第 3 ゲート) を維持 |
+| 2026-11-29 22:59 | 後続 CI の成功の追記 | CI run `46229065733` (ルート `e997deb2`) と `46245983300` (ルート `91104bff`) の全ジョブ成功、警告の注釈の解消、`deploy-pages` の再試行による成功を「反映と検証の記録」へ追記。WBS 5.2 (第 3 ゲート) は承認待ちのまま |
 
 ## 反映と検証の記録
 
@@ -209,3 +210,11 @@
     - `app/porter`: 979 件成功・失敗 0。
     - `app/struct-meta`: 128 件成功・失敗 0。
     - 内容がある `.warn` はなし。
+
+### 後続の CI (2026-11-29 追記)
+
+- CI run `46229065733` (ルート `e997deb2`) は、Windows を含む全ジョブが成功しました。
+- この時点の警告のファイルは、`c_cpp_properties.json` の同期漏れと、`app/service-sample` の README および `app/cplat` の `service_internal.h` の Doxygen の参照の誤りです。
+- CI run `46245983300` (ルート `91104bff`) も全ジョブが成功しました。上記の警告は `91104bff` で解消し、警告の注釈はなくなりました。
+- `deploy-pages` の 1 回目の失敗は、成果物の情報が API から取れない既知の一過性の現象です。ワークフローの再試行で成功しました。
+- 第 3 ゲート (WBS 5.2) は、ユーザーの承認待ちのままです。
