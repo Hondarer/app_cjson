@@ -421,4 +421,3 @@ static size_t jsonc_syntax_offset(const char *normalized, const char *end, size_
     }
     return raw;
 }
-

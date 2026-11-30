@@ -57,6 +57,8 @@ static cJSON_bool is_plain_integer_token(const char *token, const size_t length,
  *  と同じ挙動であり意図的です。正確な値は valuestring 側で保持します。
  */
 static cJSON *create_signed_integer(const int64_t value);
+
+/** @copydoc create_signed_integer */
 static cJSON *create_unsigned_integer(const uint64_t value);
 
 /**
@@ -69,6 +71,8 @@ static cJSON *create_unsigned_integer(const uint64_t value);
  *  2. NULL なら、valuedouble が整数であり int64_t の範囲に収まる場合だけ変換します。
  */
 static cJSON_bool try_get_signed(const cJSON *item, int64_t *value_out);
+
+/** @copydoc try_get_signed */
 static cJSON_bool try_get_unsigned(const cJSON *item, uint64_t *value_out);
 
 /**
@@ -507,7 +511,8 @@ static cJSON *create_signed_integer(const int64_t value)
     return item;
 }
 
-/** @copydoc create_signed_integer */
+/* Doxygen コメントは、宣言に記載 */
+
 static cJSON *create_unsigned_integer(const uint64_t value)
 {
     cJSON *item = cjson_app_cJSON_CreateNumber((double)value);
@@ -586,7 +591,8 @@ static cJSON_bool try_get_signed(const cJSON *item, int64_t *value_out)
     return true;
 }
 
-/** @copydoc try_get_signed */
+/* Doxygen コメントは、宣言に記載 */
+
 static cJSON_bool try_get_unsigned(const cJSON *item, uint64_t *value_out)
 {
     if (!cjson_app_cJSON_IsNumber(item))
