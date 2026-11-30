@@ -1,15 +1,15 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-11-29 03:02:00 JST
-最終更新エージェント: agy / セッション ID: a9536170-add8-45c9-a458-9b5dcbc3132a
+最終更新日時: 2026-11-30 06:12:58 JST
+最終更新エージェント: grok / セッション ID: 01a22922-f43f-7743-bf60-2ed67aa6916a
 稼働 OS: Linux (WSL)
 上流文書: `261126-cjson-patch-check-backlog.md` (対策元の残課題一覧、BL-001)。削除されている場合があります。
 下流文書: `261128-cjson-patch-marker-discussion.md` (検討用 Markdown)、`261128-cjson-patch-marker-lightadr.md` (簡易 ADR)、`261128-cjson-patch-marker-design.md` (最終仕様)、`261128-cjson-patch-marker-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。この文書と、ユーザーが編集した最新の検討用 Markdown を読み直し、作業 WBS の `← **CURRENT**` の項目から再開します。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があり、どこまで進んでいたかは文書だけでは分かりません。対象成果物の内容を確認して実施済みの範囲を特定してから、作業を再開してください。`← **CURRENT**` がなく、作業 WBS がすべて完了 (✅) であれば、この案件の合意フローは完了しています。
 -->
 
-# cJSON パッチ 0003 の適用をビルド時に検査する仕組み 全体管理
+# 261128 cJSON パッチ マーカー 全体管理
 
 ファイル名: `261128-cjson-patch-marker-overview.md`
 
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 2
 
-状態: 成果物承認待ち (第 3 ゲート)
+状態: 完了 (第 3 ゲートの承認を受領)
 
 ## 作業 WBS と進捗管理
 
@@ -64,9 +64,9 @@
     - ✅ 4.9. 受入条件への適合確認および対策元 `261126-cjson-patch-check-backlog.md` の BL-001 の状態・対処結果の更新
     - ✅ 4.10. 簡易 ADR (`261128-cjson-patch-marker-lightadr.md`) の最終確認
     - ✅ 4.11. 残課題一覧 (`261128-cjson-patch-marker-backlog.md`) の再構築と整理
-- 🔄 5. 成果物の承認の受付 (第 3 ゲート)
+- ✅ 5. 成果物の承認の受付 (第 3 ゲート)
     - ✅ 5.1. 成果物・検証結果・残課題の提示
-    - 🔄 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了) ← **CURRENT**
+    - ✅ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了) (2026-11-30 06:12:58 JST の Claude Code の対話で、ユーザー (Tetsuo Honda) が「service-commonization (cplat), cjson-patch-marker (cjson), review-fix (process-orchestration-sample) の成果を承認します。」と発言し承認)
 
 ## 対象と参照資料
 
@@ -90,7 +90,7 @@
 
 - `AGENTS.md` (リポジトリ ルート、2026-11-28 時点のワーク ツリー)
 - `app/cjson/AGENTS.md` (2026-11-28 時点のワーク ツリー)
-- `app/cjson/docs/prompts/current/261126-cjson-patch-check-backlog.md` (対策元の残課題一覧 BL-001、2026-11-26 作成)
+- `app/cjson/docs/prompts/past/261126-cjson-patch-check-backlog.md` (対策元の残課題一覧 BL-001、2026-11-26 作成)
 - `app/cjson/patches/README.md`、`0001-windows-dll-import-default.patch`、`0002-exact-integer-hooks.patch`、`0003-thread-local-global-error.patch`
 - `app/cjson/makepart.mk`、`app/cjson/appdeps.mk`、`app/cjson/bin_internal/extract_package.py`
 - `framework/makefw/bin_internal/apply_patches.py`、`framework/makefw/bin_internal/generate_symbol_namespace.py`
@@ -169,6 +169,8 @@
 | 2026-11-28 13:22 | フェーズ 4 第 1 段完了・第 2 段待ち | WBS 4.2、4.6.1、4.6.2、4.7.1、4.7.2、4.7.3 を完了。別作業が `app/cplat` 等を並行ビルド中のため、ビルドへ影響する WBS 4.1、4.3、4.4、4.5、4.8 以降は第 2 段待ちとして停止 |
 | 2026-11-28 18:08 | フェーズ 4 第 2 段完了・第 3 ゲート待ち | WBS 4.1、4.3、4.4.x、4.5、4.8 〜 4.11 およびレビュー指摘 (`cJSON_PatchCheck.h` の `#error` / `static_assert` メッセージの日本語化と `test_patch_marker_check.py` の追従) を完了。4 app のビルド・テスト・`.warn` 確認・`app/cjson/bin_test`・scratchpad でのパッチ未適用検証をすべて通過し、第 3 ゲート (成果物の承認の受付) で停止 |
 | 2026-11-29 03:02 | CI・Windows 検証結果の追記 | CI run 46130821391 (2026-11-28、`main` `499a18f8`) と Windows 側の Claude Code セッションでの確認結果 (`app/cjson`、`app/cplat`、`app/porter`、`app/struct-meta`、および成果物コミット `0470f8c` / `953a780` / `499a18f8`) を「反映と検証の記録」へ追記。WBS 5.2 (第 3 ゲート) を維持 |
+| 2026-11-29 22:59 | 後続 CI の成功の追記 | CI run `46229065733` (ルート `e997deb2`) と `46245983300` (ルート `91104bff`) の全ジョブ成功、警告の注釈の解消、`deploy-pages` の再試行による成功を「反映と検証の記録」へ追記。WBS 5.2 (第 3 ゲート) は承認待ちのまま |
+| 2026-11-30 06:12 | 第 3 ゲートの通過 | 2026-11-30 06:12:58 JST の Claude Code の対話で、ユーザー (Tetsuo Honda) が「service-commonization (cplat), cjson-patch-marker (cjson), review-fix (process-orchestration-sample) の成果を承認します。」と発言し承認。作業 WBS 5.2 と 5 を完了 |
 
 ## 反映と検証の記録
 
@@ -209,3 +211,12 @@
     - `app/porter`: 979 件成功・失敗 0。
     - `app/struct-meta`: 128 件成功・失敗 0。
     - 内容がある `.warn` はなし。
+
+### 後続の CI (2026-11-29 追記)
+
+- CI run `46229065733` (ルート `e997deb2`) は、Windows を含む全ジョブが成功しました。
+- この時点の警告のファイルは、`c_cpp_properties.json` の同期漏れと、`app/service-sample` の README および `app/cplat` の `service_internal.h` の Doxygen の参照の誤りです。
+- CI run `46245983300` (ルート `91104bff`) も全ジョブが成功しました。上記の警告は `91104bff` で解消し、警告の注釈はなくなりました。
+- `deploy-pages` の 1 回目の失敗は、成果物の情報が API から取れない既知の一過性の現象です。ワークフローの再試行で成功しました。
+- この追記の時点では、第 3 ゲート (WBS 5.2) はユーザーの承認待ちでした。
+- 2026-11-30 06:12:58 JST の Claude Code の対話で、ユーザー (Tetsuo Honda) が成果を承認し、第 3 ゲート (WBS 5.2) は完了しました。
