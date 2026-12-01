@@ -4,10 +4,10 @@
 
 extern "C"
 {
-const char *namespace_test_caller_file(void);
-int namespace_test_caller_line(void);
-cJSON *namespace_test_direct_call(const char *json);
-cJSON *namespace_test_pointer_call(const char *json);
+    const char *namespace_test_caller_file(void);
+    int namespace_test_caller_line(void);
+    cJSON *namespace_test_direct_call(const char *json);
+    cJSON *namespace_test_pointer_call(const char *json);
 }
 const char *namespace_test_cpp_caller_file();
 int namespace_test_cpp_caller_line();
@@ -22,10 +22,12 @@ TEST(mockCjsonTest, delegates_to_real_without_mock)
     // Pre-Assert
 
     // Act
-    cJSON *root = cjson_app_cJSON_Parse(json); // [手順] - Mock_cjson を注入せず json を指定して cjson_app_cJSON_Parse() を呼び出す。
+    cJSON *root = cjson_app_cJSON_Parse(
+        json); // [手順] - Mock_cjson を注入せず json を指定して cjson_app_cJSON_Parse() を呼び出す。
     cJSON *items = cjson_app_cJSONUtils_GetPointer(
-        root, "/items");                  // [手順] - root と "/items" を指定して cjson_app_cJSONUtils_GetPointer() を呼び出す。
-    int size = cjson_app_cJSON_GetArraySize(items); // [手順] - items を指定して cjson_app_cJSON_GetArraySize() を呼び出す。
+        root, "/items"); // [手順] - root と "/items" を指定して cjson_app_cJSONUtils_GetPointer() を呼び出す。
+    int size =
+        cjson_app_cJSON_GetArraySize(items); // [手順] - items を指定して cjson_app_cJSON_GetArraySize() を呼び出す。
 
     // Assert
     ASSERT_NE(nullptr, root);  // [確認_正常系] - cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
@@ -46,8 +48,8 @@ TEST(mockCjsonTest, delegates_to_real_with_default_action)
     // Pre-Assert
 
     // Act
-    cJSON *root =
-        cjson_app_cJSON_Parse(json); // [手順] - 既定動作の Mock_cjson を介して json を指定して cjson_app_cJSON_Parse() を呼び出す。
+    cJSON *root = cjson_app_cJSON_Parse(
+        json); // [手順] - 既定動作の Mock_cjson を介して json を指定して cjson_app_cJSON_Parse() を呼び出す。
 
     // Assert
     ASSERT_NE(nullptr, root); // [確認_正常系] - cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
@@ -71,8 +73,8 @@ TEST(mockCjsonTest, overrides_result)
                          // [Pre-Assert手順] - cjson_app_cJSON_Parse() から expected のアドレスを返す。
 
     // Act
-    cJSON *actual =
-        cjson_app_cJSON_Parse(json); // [手順] - 戻り値を設定した Mock_cjson を介して json を指定して cjson_app_cJSON_Parse() を呼び出す。
+    cJSON *actual = cjson_app_cJSON_Parse(
+        json); // [手順] - 戻り値を設定した Mock_cjson を介して json を指定して cjson_app_cJSON_Parse() を呼び出す。
 
     // Assert
     EXPECT_EQ(&expected, actual); // [確認_正常系] - cjson_app_cJSON_Parse() の戻り値が &expected と一致すること。
@@ -87,11 +89,14 @@ TEST(mockCjsonTest, injects_c_callsite_and_marks_function_pointer_as_unknown)
 
     // Pre-Assert
     EXPECT_CALL(mock_cjson, cjson_app_cJSON_Parse(StrEq(namespace_test_caller_file()), namespace_test_caller_line(),
-                                                 StrEq("namespace_test_direct_call"), StrEq(json)))
-        .WillOnce(Return(&expected)); // [Pre-Assert確認_正常系] - C 呼び出し元の情報を伴って cjson_app_cJSON_Parse を呼び出す。
-    EXPECT_CALL(mock_cjson, cjson_app_cJSON_Parse(StrEq(namespace_test_cpp_caller_file()), namespace_test_cpp_caller_line(),
-                                                 StrEq("namespace_test_cpp_direct_call"), StrEq(json)))
-        .WillOnce(Return(&expected)); // [Pre-Assert確認_正常系] - C++ 呼び出し元の情報を伴って cjson_app_cJSON_Parse を呼び出す。
+                                                  StrEq("namespace_test_direct_call"), StrEq(json)))
+        .WillOnce(Return(
+            &expected)); // [Pre-Assert確認_正常系] - C 呼び出し元の情報を伴って cjson_app_cJSON_Parse を呼び出す。
+    EXPECT_CALL(mock_cjson,
+                cjson_app_cJSON_Parse(StrEq(namespace_test_cpp_caller_file()), namespace_test_cpp_caller_line(),
+                                      StrEq("namespace_test_cpp_direct_call"), StrEq(json)))
+        .WillOnce(Return(
+            &expected)); // [Pre-Assert確認_正常系] - C++ 呼び出し元の情報を伴って cjson_app_cJSON_Parse を呼び出す。
     EXPECT_CALL(mock_cjson, cjson_app_cJSON_Parse(StrEq("<unknown>"), 0, StrEq("<unknown>"), StrEq(json)))
         .WillOnce(Return(&expected)); // [Pre-Assert確認_正常系] - 関数ポインター経由の取得不能値を受け取る。
 
@@ -101,9 +106,9 @@ TEST(mockCjsonTest, injects_c_callsite_and_marks_function_pointer_as_unknown)
     cJSON *pointer_result = namespace_test_pointer_call(json);
 
     // Assert
-    EXPECT_EQ(&expected, direct_result); // [確認_正常系] - C 直接呼び出しの mock 戻り値を受け取る。
+    EXPECT_EQ(&expected, direct_result);     // [確認_正常系] - C 直接呼び出しの mock 戻り値を受け取る。
     EXPECT_EQ(&expected, cpp_direct_result); // [確認_正常系] - C++ 直接呼び出しの mock 戻り値を受け取る。
-    EXPECT_EQ(&expected, pointer_result); // [確認_正常系] - 関数ポインター呼び出しの mock 戻り値を受け取る。
+    EXPECT_EQ(&expected, pointer_result);    // [確認_正常系] - 関数ポインター呼び出しの mock 戻り値を受け取る。
 }
 
 // 実オブジェクトを生成せずに Parse / GetStringValue / Delete を単体隔離できることの確認
@@ -124,13 +129,15 @@ TEST(mockCjsonTest, isolates_parse_and_string_value_without_real_object)
             item.valuestring)); // [Pre-Assert確認_正常系] - cjson_app_cJSON_GetStringValue() が &item を指定して 1 回呼び出されること。
                                 // [Pre-Assert手順] - cjson_app_cJSON_GetStringValue() から name を返す。
     EXPECT_CALL(mock_cjson, cjson_app_cJSON_Delete(_, _, _, &item))
-        .WillOnce(Return()); // [Pre-Assert確認_正常系] - cjson_app_cJSON_Delete() が &item を指定して 1 回呼び出されること。
-                             // [Pre-Assert手順] - cjson_app_cJSON_Delete() から戻る。
+        .WillOnce(
+            Return()); // [Pre-Assert確認_正常系] - cjson_app_cJSON_Delete() が &item を指定して 1 回呼び出されること。
+                       // [Pre-Assert手順] - cjson_app_cJSON_Delete() から戻る。
 
     // Act
-    cJSON *actual = cjson_app_cJSON_Parse("{}");          // [手順] - "{}" を指定して cjson_app_cJSON_Parse() を呼び出す。
-    char *value = cjson_app_cJSON_GetStringValue(actual); // [手順] - actual を指定して cjson_app_cJSON_GetStringValue() を呼び出す。
-    cjson_app_cJSON_Delete(actual);                       // [手順] - actual を指定して cjson_app_cJSON_Delete() を呼び出す。
+    cJSON *actual = cjson_app_cJSON_Parse("{}"); // [手順] - "{}" を指定して cjson_app_cJSON_Parse() を呼び出す。
+    char *value = cjson_app_cJSON_GetStringValue(
+        actual);                    // [手順] - actual を指定して cjson_app_cJSON_GetStringValue() を呼び出す。
+    cjson_app_cJSON_Delete(actual); // [手順] - actual を指定して cjson_app_cJSON_Delete() を呼び出す。
 
     // Assert
     EXPECT_EQ(&item, actual);    // [確認_正常系] - cjson_app_cJSON_Parse() の戻り値が &item と一致すること。
@@ -149,10 +156,12 @@ TEST(mockCjsonTest, delegates_jsonc_parser)
     // Act
     cJSON *root = cjson_app_cJSON_ParseJSONCWithLength(
         source,
-        std::strlen(source)); // [手順] - JSONC 文字列 source を指定して cjson_app_cJSON_ParseJSONCWithLength() を呼び出す。
+        std::strlen(
+            source)); // [手順] - JSONC 文字列 source を指定して cjson_app_cJSON_ParseJSONCWithLength() を呼び出す。
 
     // Assert
-    ASSERT_NE(nullptr, root); // [確認_正常系] - cjson_app_cJSON_ParseJSONCWithLength() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr,
+              root); // [確認_正常系] - cjson_app_cJSON_ParseJSONCWithLength() の戻り値が nullptr 以外であること。
     EXPECT_STREQ(
         "a,}",
         cjson_app_cJSON_GetStringValue(cjson_app_cJSON_GetObjectItemCaseSensitive(
@@ -161,7 +170,8 @@ TEST(mockCjsonTest, delegates_jsonc_parser)
     EXPECT_EQ(
         1,
         cjson_app_cJSON_GetArraySize(cjson_app_cJSON_GetObjectItemCaseSensitive(
-            root, "items"))); // [確認_正常系] - "items" の項目に対する cjson_app_cJSON_GetArraySize() の戻り値が 1 であること。
+            root,
+            "items"))); // [確認_正常系] - "items" の項目に対する cjson_app_cJSON_GetArraySize() の戻り値が 1 であること。
 
     // Cleanup
     cjson_app_cJSON_Delete(root);
@@ -181,10 +191,12 @@ TEST(mockCjsonTest, rejects_invalid_jsonc)
     // Act
     cJSON *actual_empty = cjson_app_cJSON_ParseJSONCWithLength(
         empty_member,
-        std::strlen(empty_member)); // [手順] - 空メンバーの JSONC を指定して cjson_app_cJSON_ParseJSONCWithLength() を呼び出す。
+        std::strlen(
+            empty_member)); // [手順] - 空メンバーの JSONC を指定して cjson_app_cJSON_ParseJSONCWithLength() を呼び出す。
     cJSON *actual_missing = cjson_app_cJSON_ParseJSONCWithLength(
         missing_value,
-        std::strlen(missing_value)); // [手順] - 値欠落の JSONC を指定して cjson_app_cJSON_ParseJSONCWithLength() を呼び出す。
+        std::strlen(
+            missing_value)); // [手順] - 値欠落の JSONC を指定して cjson_app_cJSON_ParseJSONCWithLength() を呼び出す。
     cJSON *actual_unclosed = cjson_app_cJSON_ParseJSONCWithLength(
         unclosed_comment,
         std::strlen(
@@ -228,7 +240,8 @@ TEST(mockCjsonTest, overrides_jsonc_parser)
             source)); // [手順] - mock を介して JSONC 文字列 source を指定して cjson_app_cJSON_ParseJSONCWithLength() を呼び出す。
 
     // Assert
-    EXPECT_EQ(&expected, actual); // [確認_正常系] - cjson_app_cJSON_ParseJSONCWithLength() の戻り値が &expected と一致すること。
+    EXPECT_EQ(&expected,
+              actual); // [確認_正常系] - cjson_app_cJSON_ParseJSONCWithLength() の戻り値が &expected と一致すること。
 }
 
 // JSONC の種別付き解析が、実委譲でコメントと末尾カンマを解析することの確認
