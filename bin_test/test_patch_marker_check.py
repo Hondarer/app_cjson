@@ -25,7 +25,7 @@ def _decode_gcc_octal_escapes(text):
     8 進エスケープして出力する仕様を吸収し、UTF-8 文字列へ戻す。"""
     def _replace(match):
         octals = re.findall(r"\\((?:37777777[4-7]|[0-3])[0-7]{2})", match.group(0))
-        return bytes(int(o, 8) & 0xFF for o in octals).decode("utf-8", errors="replace")
+        return bytes(int(o, 8) & 0xFF for o in octals).decode("utf-8")
 
     return _GCC_OCTAL_SEQ_RE.sub(_replace, text)
 
