@@ -91,14 +91,18 @@ TEST(mockCjsonTest, injects_c_callsite_and_marks_function_pointer_as_unknown)
     EXPECT_CALL(mock_cjson, cjson_app_cJSON_Parse(StrEq(namespace_test_caller_file()), namespace_test_caller_line(),
                                                   StrEq("namespace_test_direct_call"), StrEq(json)))
         .WillOnce(Return(
-            &expected)); // [Pre-Assert確認_正常系] - C 呼び出し元の情報を伴って cjson_app_cJSON_Parse を呼び出す。
+            &expected)); // [Pre-Assert確認_正常系] - C 呼び出し元のファイル名、行番号、関数名 "namespace_test_direct_call"、json と等しい文字列を指定して cjson_app_cJSON_Parse() が 1 回呼び出されること。
+                         // [Pre-Assert手順] - cjson_app_cJSON_Parse() から expected のアドレスを返す。
     EXPECT_CALL(mock_cjson,
                 cjson_app_cJSON_Parse(StrEq(namespace_test_cpp_caller_file()), namespace_test_cpp_caller_line(),
                                       StrEq("namespace_test_cpp_direct_call"), StrEq(json)))
         .WillOnce(Return(
-            &expected)); // [Pre-Assert確認_正常系] - C++ 呼び出し元の情報を伴って cjson_app_cJSON_Parse を呼び出す。
+            &expected)); // [Pre-Assert確認_正常系] - C++ 呼び出し元のファイル名、行番号、関数名 "namespace_test_cpp_direct_call"、json と等しい文字列を指定して cjson_app_cJSON_Parse() が 1 回呼び出されること。
+                         // [Pre-Assert手順] - cjson_app_cJSON_Parse() から expected のアドレスを返す。
     EXPECT_CALL(mock_cjson, cjson_app_cJSON_Parse(StrEq("<unknown>"), 0, StrEq("<unknown>"), StrEq(json)))
-        .WillOnce(Return(&expected)); // [Pre-Assert確認_正常系] - 関数ポインター経由の取得不能値を受け取る。
+        .WillOnce(Return(
+            &expected)); // [Pre-Assert確認_正常系] - "<unknown>"、0、"<unknown>"、json と等しい文字列を指定して cjson_app_cJSON_Parse() が 1 回呼び出されること。(関数ポインター経由で呼び出し元の情報が取得できないことの確認)
+                         // [Pre-Assert手順] - cjson_app_cJSON_Parse() から expected のアドレスを返す。
 
     // Act
     cJSON *direct_result = namespace_test_direct_call(json);

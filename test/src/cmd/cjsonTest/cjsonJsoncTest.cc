@@ -422,7 +422,7 @@ TEST_F(cjsonJsoncTest, reports_success_and_syntax_positions)
     EXPECT_EQ(0U, success.offset);                        // [確認_正常系] - 成功時の位置が 0 であること。
     EXPECT_EQ(nullptr, line.root);                        // [確認_異常系] - 不正な入力の解析結果が NULL であること。
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, line.status); // [確認_異常系] - 構文エラーを返すこと。
-    EXPECT_EQ(2U, line.offset);                           // [確認_異常系] - `{,}` の解析を止めた位置が 2 であること。
+    EXPECT_EQ(2U, line.offset);                           // [確認_異常系] - "{,}" の解析を止めた位置が 2 であること。
     EXPECT_EQ('}', first_line[line.offset]);              // [確認_異常系] - 停止位置が閉じ括弧を指すこと。
     EXPECT_EQ('}',
               after_comment[commented.offset]); // [確認_異常系] - コメントの後ろの解析停止位置が閉じ括弧であること。
@@ -786,9 +786,10 @@ TEST_F(cjsonJsoncTest, wipes_owned_memory_before_free)
     EXPECT_EQ(CJSON_APP_JSONC_OUT_OF_MEMORY,
               normalization.status); // [確認_異常系] - 正規化用領域の確保失敗を返したこと。
     EXPECT_EQ(normalization_wipes_before,
-              normalization_wipes);           // [確認_異常系] - 正規化領域の確保前には解放領域がないこと。
-    EXPECT_TRUE(replaced);                    // [確認_正常系] - 値の置き換えが成功したこと。
-    EXPECT_EQ(0U, wipe_failure_count.load()); // [確認_正常系] - すべての解放領域が free の直前に全バイト 0 だったこと。
+              normalization_wipes); // [確認_異常系] - 正規化領域の確保前には解放領域がないこと。
+    EXPECT_TRUE(replaced);          // [確認_正常系] - 値の置き換えが成功したこと。
+    EXPECT_EQ(0U,
+              wipe_failure_count.load()); // [確認_正常系] - すべての解放領域が free() の直前に全バイト 0 だったこと。
 
     // Cleanup
 }
@@ -817,7 +818,7 @@ TEST_F(cjsonJsoncTest, checks_alignment_overflow_and_direct_cjson)
     EXPECT_EQ(0U, reinterpret_cast<std::uintptr_t>(aligned) %
                       alignof(std::max_align_t)); // [確認_正常系] - 確保領域が max_align_t に整列すること。
     ASSERT_NE(nullptr, zero);                     // [確認_正常系] - 0 byte の確保も解放可能な領域を返すこと。
-    EXPECT_EQ(before_null_free, after_null_free); // [確認_正常系] - NULL の解放で標準 free を呼ばないこと。
+    EXPECT_EQ(before_null_free, after_null_free); // [確認_正常系] - NULL の解放で標準 free() を呼ばないこと。
     EXPECT_EQ(nullptr, overflow);                 // [確認_異常系] - サイズ加算がオーバーフローする確保を拒否すること。
     ASSERT_NE(nullptr, parsed);                   // [確認_正常系] - オーバーフローの後も直接解析できること。
     EXPECT_STREQ("cjson", cjson_app_cJSON_GetStringValue(cjson_app_cJSON_GetObjectItemCaseSensitive(
