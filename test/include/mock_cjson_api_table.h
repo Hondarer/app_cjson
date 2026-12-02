@@ -12,6 +12,8 @@
 #endif
 
 /* cJSON.h */
+/* API 表は 1 行に 1 つの API を並べる表のため、clang-format の折り返しの対象から外す。 */
+/* clang-format off */
 MOCK_CJSON_RET(const char *, cJSON_Version, cjson_app_cJSON_Version, (), (), (const char *caller_file, int caller_line, const char *caller_function), (caller_file, caller_line, caller_function), (_, _, _))
 MOCK_CJSON_VOID(void, cJSON_InitHooks, cjson_app_cJSON_InitHooks, (cJSON_Hooks * hooks), (hooks), (const char *caller_file, int caller_line, const char *caller_function, cJSON_Hooks * hooks), (caller_file, caller_line, caller_function, hooks), (_, _, _, _))
 MOCK_CJSON_RET(cJSON *, cJSON_Parse, cjson_app_cJSON_Parse, (const char *value), (value), (const char *caller_file, int caller_line, const char *caller_function, const char *value), (caller_file, caller_line, caller_function, value), (_, _, _, _))
@@ -132,3 +134,4 @@ MOCK_CJSON_RET(cJSON *, cJSONUtils_GenerateMergePatchCaseSensitive, cjson_app_cJ
 MOCK_CJSON_RET(char *, cJSONUtils_FindPointerFromObjectTo, cjson_app_cJSONUtils_FindPointerFromObjectTo, (const cJSON *const object, const cJSON *const target), (object, target), (const char *caller_file, int caller_line, const char *caller_function, const cJSON *const object, const cJSON *const target), (caller_file, caller_line, caller_function, object, target), (_, _, _, _, _))
 MOCK_CJSON_VOID(void, cJSONUtils_SortObject, cjson_app_cJSONUtils_SortObject, (cJSON *const object), (object), (const char *caller_file, int caller_line, const char *caller_function, cJSON *const object), (caller_file, caller_line, caller_function, object), (_, _, _, _))
 MOCK_CJSON_VOID(void, cJSONUtils_SortObjectCaseSensitive, cjson_app_cJSONUtils_SortObjectCaseSensitive, (cJSON *const object), (object), (const char *caller_file, int caller_line, const char *caller_function, cJSON *const object), (caller_file, caller_line, caller_function, object), (_, _, _, _))
+/* clang-format on */

@@ -104,16 +104,16 @@ TEST(cjsonJsoncDynamicLoadTest, public_api_works_on_threads_after_dynamic_load)
     // Arrange
     // Windows Vista 以降は、LoadLibrary した DLL の __declspec(thread) を使える。
     // see: https://learn.microsoft.com/en-us/cpp/parallel/thread-local-storage-tls
-    std::string path = findWorkspaceRoot() + "/app/cjson/prod/lib/libcjson_app" +
-                       TESTFW_SHARED_LIBRARY_EXTENSION;
+    std::string path = findWorkspaceRoot() + "/app/cjson/prod/lib/libcjson_app" + TESTFW_SHARED_LIBRARY_EXTENSION;
     LoadedLibrary loaded = open_cjson_library(path);
     ASSERT_NE(nullptr, loaded.module); // [状態確認] - libcjson_app を実行時に読み込めたこと。
-    auto parse_opts = reinterpret_cast<parse_opts_fn>(lookup_symbol(loaded, "cjson_app_cJSON_ParseJSONCWithLengthOpts"));
+    auto parse_opts =
+        reinterpret_cast<parse_opts_fn>(lookup_symbol(loaded, "cjson_app_cJSON_ParseJSONCWithLengthOpts"));
     auto delete_tree = reinterpret_cast<delete_fn>(lookup_symbol(loaded, "cjson_app_cJSON_Delete"));
     auto get_item = reinterpret_cast<get_item_fn>(lookup_symbol(loaded, "cjson_app_cJSON_GetObjectItemCaseSensitive"));
-    ASSERT_NE(nullptr, parse_opts); // [状態確認] - 状態付き解析 API がエクスポートされていること。
+    ASSERT_NE(nullptr, parse_opts);  // [状態確認] - 状態付き解析 API がエクスポートされていること。
     ASSERT_NE(nullptr, delete_tree); // [状態確認] - 木の解放 API がエクスポートされていること。
-    ASSERT_NE(nullptr, get_item); // [状態確認] - オブジェクト項目の取得 API がエクスポートされていること。
+    ASSERT_NE(nullptr, get_item);    // [状態確認] - オブジェクト項目の取得 API がエクスポートされていること。
     ThreadResult first_result = {CJSON_APP_JSONC_INVALID_ARGUMENT, -1};
     ThreadResult second_result = {CJSON_APP_JSONC_INVALID_ARGUMENT, -1};
 
@@ -124,9 +124,11 @@ TEST(cjsonJsoncDynamicLoadTest, public_api_works_on_threads_after_dynamic_load)
     second.join();
 
     // Assert
-    EXPECT_EQ(CJSON_APP_JSONC_OK, first_result.status); // [確認_正常系] - 動的読み込み後の 1 つ目のスレッドで解析が成功したこと。
+    EXPECT_EQ(CJSON_APP_JSONC_OK,
+              first_result.status);   // [確認_正常系] - 動的読み込み後の 1 つ目のスレッドで解析が成功したこと。
     EXPECT_EQ(1, first_result.value); // [確認_正常系] - 1 つ目のスレッドの解析値が保持されたこと。
-    EXPECT_EQ(CJSON_APP_JSONC_OK, second_result.status); // [確認_正常系] - 動的読み込み後の 2 つ目のスレッドで解析が成功したこと。
+    EXPECT_EQ(CJSON_APP_JSONC_OK,
+              second_result.status);   // [確認_正常系] - 動的読み込み後の 2 つ目のスレッドで解析が成功したこと。
     EXPECT_EQ(2, second_result.value); // [確認_正常系] - 2 つ目のスレッドの解析値が保持されたこと。
 
     // Cleanup

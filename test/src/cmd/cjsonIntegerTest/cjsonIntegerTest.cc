@@ -128,29 +128,33 @@ TEST_F(cjsonIntegerTest, get_value_checks_range_boundaries)
     // Arrange
     cJSON *inRange = cjson_app_cJSON_CreateInt32(127);    // [状態] - int8_t の上限に収まる項目を用意する。
     cJSON *outOfRange = cjson_app_cJSON_CreateInt32(128); // [状態] - int8_t の上限を 1 超える項目を用意する。
-    int8_t value = 42;                          // [状態] - 範囲外時に変更されないことを見るため 42 で初期化する。
+    int8_t value = 42; // [状態] - 範囲外時に変更されないことを見るため 42 で初期化する。
 
-    ASSERT_NE(nullptr, inRange); // [状態確認] - 127 を指定した cjson_app_cJSON_CreateInt32() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr,
-              outOfRange); // [状態確認] - 128 を指定した cjson_app_cJSON_CreateInt32() の戻り値が nullptr 以外であること。
+              inRange); // [状態確認] - 127 を指定した cjson_app_cJSON_CreateInt32() の戻り値が nullptr 以外であること。
+    ASSERT_NE(
+        nullptr,
+        outOfRange); // [状態確認] - 128 を指定した cjson_app_cJSON_CreateInt32() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
 
     // Act
-    cJSON_bool okInRange = cjson_app_cJSON_GetInt8Value(
-        inRange, &value); // [手順] - 範囲に収まる項目 inRange を指定して cjson_app_cJSON_GetInt8Value() を呼び出す。
+    // [手順] - 範囲に収まる項目 inRange を指定して cjson_app_cJSON_GetInt8Value() を呼び出す。
+    cJSON_bool okInRange = cjson_app_cJSON_GetInt8Value(inRange, &value);
 
     // Assert
-    EXPECT_TRUE(okInRange); // [確認_正常系] - 範囲内の値に対する cjson_app_cJSON_GetInt8Value() の戻り値が true であること。
-    EXPECT_EQ(127, value);  // [確認_正常系] - value が 127 であること。
+    EXPECT_TRUE(
+        okInRange); // [確認_正常系] - 範囲内の値に対する cjson_app_cJSON_GetInt8Value() の戻り値が true であること。
+    EXPECT_EQ(127, value); // [確認_正常系] - value が 127 であること。
 
     // Act_2
-    cJSON_bool okOutOfRange = cjson_app_cJSON_GetInt8Value(
-        outOfRange, &value); // [手順] - 範囲外の項目 outOfRange を指定して cjson_app_cJSON_GetInt8Value() を呼び出す。
+    // [手順] - 範囲外の項目 outOfRange を指定して cjson_app_cJSON_GetInt8Value() を呼び出す。
+    cJSON_bool okOutOfRange = cjson_app_cJSON_GetInt8Value(outOfRange, &value);
 
     // Assert_2
-    EXPECT_FALSE(okOutOfRange); // [確認_異常系] - 範囲外の値に対する cjson_app_cJSON_GetInt8Value() の戻り値が false であること。
-    EXPECT_EQ(127, value);      // [確認_異常系] - value が 127 であること。(取得失敗時に格納先が変更されないことの確認)
+    EXPECT_FALSE(
+        okOutOfRange); // [確認_異常系] - 範囲外の値に対する cjson_app_cJSON_GetInt8Value() の戻り値が false であること。
+    EXPECT_EQ(127, value); // [確認_異常系] - value が 127 であること。(取得失敗時に格納先が変更されないことの確認)
 
     // Cleanup
     cjson_app_cJSON_Delete(inRange);
@@ -170,14 +174,14 @@ TEST_F(cjsonIntegerTest, value_beyond_int64_requires_unsigned_getter)
     // Pre-Assert
 
     // Act
-    cJSON_bool okSigned = cjson_app_cJSON_GetInt64Value(
-        item, &signedValue); // [手順] - int64_t の取得先を指定して cjson_app_cJSON_GetInt64Value() を呼び出す。
-    cJSON_bool okUnsigned = cjson_app_cJSON_GetUInt64Value(
-        item, &unsignedValue); // [手順] - uint64_t の取得先を指定して cjson_app_cJSON_GetUInt64Value() を呼び出す。
+    // [手順] - int64_t の取得先を指定して cjson_app_cJSON_GetInt64Value() を呼び出す。
+    cJSON_bool okSigned = cjson_app_cJSON_GetInt64Value(item, &signedValue);
+    // [手順] - uint64_t の取得先を指定して cjson_app_cJSON_GetUInt64Value() を呼び出す。
+    cJSON_bool okUnsigned = cjson_app_cJSON_GetUInt64Value(item, &unsignedValue);
 
     // Assert
-    EXPECT_FALSE(okSigned);               // [確認_異常系] - cjson_app_cJSON_GetInt64Value() の戻り値が false であること。
-    EXPECT_TRUE(okUnsigned);              // [確認_正常系] - cjson_app_cJSON_GetUInt64Value() の戻り値が true であること。
+    EXPECT_FALSE(okSigned);  // [確認_異常系] - cjson_app_cJSON_GetInt64Value() の戻り値が false であること。
+    EXPECT_TRUE(okUnsigned); // [確認_正常系] - cjson_app_cJSON_GetUInt64Value() の戻り値が true であること。
     EXPECT_EQ(UINT64_MAX, unsignedValue); // [確認_正常系] - unsignedValue が UINT64_MAX であること。
 
     // Cleanup
@@ -188,17 +192,19 @@ TEST_F(cjsonIntegerTest, value_beyond_int64_requires_unsigned_getter)
 TEST_F(cjsonIntegerTest, get_value_works_for_plain_number)
 {
     // Arrange
-    cJSON *item = cjson_app_cJSON_CreateNumber(42); // [状態] - 従来の cjson_app_cJSON_CreateNumber() で数値項目を用意する。
+    // [状態] - 従来の cjson_app_cJSON_CreateNumber() で数値項目を用意する。
+    cJSON *item = cjson_app_cJSON_CreateNumber(42);
     int8_t value = 0;
 
-    ASSERT_NE(nullptr, item);                  // [状態確認] - cjson_app_cJSON_CreateNumber() の戻り値が nullptr 以外であること。
-    EXPECT_FALSE(cjson_app_cJSON_HasExactInteger(item)); // [状態確認] - cjson_app_cJSON_HasExactInteger() の戻り値が false であること。
+    ASSERT_NE(nullptr, item); // [状態確認] - cjson_app_cJSON_CreateNumber() の戻り値が nullptr 以外であること。
+    EXPECT_FALSE(cjson_app_cJSON_HasExactInteger(
+        item)); // [状態確認] - cjson_app_cJSON_HasExactInteger() の戻り値が false であること。
 
     // Pre-Assert
 
     // Act
-    cJSON_bool ok =
-        cjson_app_cJSON_GetInt8Value(item, &value); // [手順] - int8_t の取得先を指定して cjson_app_cJSON_GetInt8Value() を呼び出す。
+    // [手順] - int8_t の取得先を指定して cjson_app_cJSON_GetInt8Value() を呼び出す。
+    cJSON_bool ok = cjson_app_cJSON_GetInt8Value(item, &value);
 
     // Assert
     EXPECT_TRUE(ok);      // [確認_正常系] - cjson_app_cJSON_GetInt8Value() の戻り値が true であること。
@@ -219,11 +225,12 @@ TEST_F(cjsonIntegerTest, legacy_fields_keep_previous_behavior)
     // Pre-Assert
 
     // Act
-    cJSON *item = cjson_app_cJSON_GetObjectItemCaseSensitive(
-        root, "v"); // [手順] - "v" を指定して cjson_app_cJSON_GetObjectItemCaseSensitive() を呼び出す。
+    // [手順] - "v" を指定して cjson_app_cJSON_GetObjectItemCaseSensitive() を呼び出す。
+    cJSON *item = cjson_app_cJSON_GetObjectItemCaseSensitive(root, "v");
 
     // Assert
-    ASSERT_NE(nullptr, item); // [確認_正常系] - cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr,
+              item); // [確認_正常系] - cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
     EXPECT_EQ(INT_MAX, item->valueint); // [確認_正常系] - item->valueint が INT_MAX であること。
     EXPECT_DOUBLE_EQ(9007199254740992.0, item->valuedouble);
     // [確認_正常系] - item->valuedouble が 9007199254740992.0 であること。(9007199254740993 が double の精度で丸められたことの確認)
@@ -245,7 +252,8 @@ TEST_F(cjsonIntegerTest, duplicate_keeps_exact_integer)
     // Pre-Assert
 
     // Act
-    cJSON *copy = cjson_app_cJSON_Duplicate(root, 1); // [手順] - 再帰的な複製を指定して cjson_app_cJSON_Duplicate() を呼び出す。
+    // [手順] - 再帰的な複製を指定して cjson_app_cJSON_Duplicate() を呼び出す。
+    cJSON *copy = cjson_app_cJSON_Duplicate(root, 1);
 
     // Assert
     ASSERT_NE(nullptr, copy); // [確認_正常系] - cjson_app_cJSON_Duplicate() の戻り値が nullptr 以外であること。
@@ -260,11 +268,13 @@ TEST_F(cjsonIntegerTest, duplicate_keeps_exact_integer)
 TEST_F(cjsonIntegerTest, compare_distinguishes_values_beyond_double_precision)
 {
     // Arrange
-    cJSON *left = cjson_app_cJSON_CreateUInt64(18446744073709551615ULL);  // [状態] - UINT64_MAX の項目を用意する。
-    cJSON *right = cjson_app_cJSON_CreateUInt64(18446744073709551614ULL); // [状態] - その 1 つ小さい値の項目を用意する。
+    cJSON *left = cjson_app_cJSON_CreateUInt64(18446744073709551615ULL); // [状態] - UINT64_MAX の項目を用意する。
+    // [状態] - その 1 つ小さい値の項目を用意する。
+    cJSON *right = cjson_app_cJSON_CreateUInt64(18446744073709551614ULL);
 
-    ASSERT_NE(nullptr,
-              left); // [状態確認] - UINT64_MAX を指定した cjson_app_cJSON_CreateUInt64() の戻り値が nullptr 以外であること。
+    ASSERT_NE(
+        nullptr,
+        left); // [状態確認] - UINT64_MAX を指定した cjson_app_cJSON_CreateUInt64() の戻り値が nullptr 以外であること。
     ASSERT_NE(
         nullptr,
         right); // [状態確認] - UINT64_MAX より 1 小さい値を指定した cjson_app_cJSON_CreateUInt64() の戻り値が nullptr 以外であること。
@@ -274,8 +284,8 @@ TEST_F(cjsonIntegerTest, compare_distinguishes_values_beyond_double_precision)
     // Pre-Assert
 
     // Act
-    cJSON_bool equal =
-        cjson_app_cJSON_Compare(left, right, 1); // [手順] - 大文字小文字を区別する指定で cjson_app_cJSON_Compare() を呼び出す。
+    // [手順] - 大文字小文字を区別する指定で cjson_app_cJSON_Compare() を呼び出す。
+    cJSON_bool equal = cjson_app_cJSON_Compare(left, right, 1);
 
     // Assert
     EXPECT_FALSE(equal); // [確認_正常系] - cjson_app_cJSON_Compare() の戻り値が false であること。
@@ -300,8 +310,8 @@ TEST_F(cjsonIntegerTest, direct_field_write_falls_back_to_double_path)
     cJSON *item = cjson_app_cJSON_CreateInt64(9007199254740993LL); // [状態] - 2^53+1 を保持する項目を用意する。
 
     ASSERT_NE(nullptr, item); // [状態確認] - cjson_app_cJSON_CreateInt64() の戻り値が nullptr 以外であること。
-    EXPECT_TRUE(
-        cjson_app_cJSON_HasExactInteger(item)); // [状態確認] - 書き換え前の cjson_app_cJSON_HasExactInteger() の戻り値が true であること。
+    EXPECT_TRUE(cjson_app_cJSON_HasExactInteger(
+        item)); // [状態確認] - 書き換え前の cjson_app_cJSON_HasExactInteger() の戻り値が true であること。
 
     // Pre-Assert
 
@@ -324,14 +334,16 @@ TEST_F(cjsonIntegerTest, apply_patches_replaces_exact_integer)
     cJSON *patches = cjson_app_cJSON_Parse("[{\"op\":\"replace\",\"path\":\"/v\",\"value\":123}]");
     // [状態] - v を 123 へ差し替える JSON Patch を用意する。
 
-    ASSERT_NE(nullptr, object);  // [状態確認] - 対象を解析した cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
-    ASSERT_NE(nullptr, patches); // [状態確認] - パッチを解析した cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr,
+              object); // [状態確認] - 対象を解析した cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr,
+              patches); // [状態確認] - パッチを解析した cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
 
     // Act
-    int status = cjson_app_cJSONUtils_ApplyPatches(
-        object, patches); // [手順] - JSON Patch を指定して cjson_app_cJSONUtils_ApplyPatches() を呼び出す。
+    // [手順] - JSON Patch を指定して cjson_app_cJSONUtils_ApplyPatches() を呼び出す。
+    int status = cjson_app_cJSONUtils_ApplyPatches(object, patches);
 
     // Assert
     EXPECT_EQ(0, status); // [確認_正常系] - cjson_app_cJSONUtils_ApplyPatches() の戻り値が 0 であること。
