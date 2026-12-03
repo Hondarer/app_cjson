@@ -27,7 +27,7 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | コーディング規範の assert の検証コマンドが、static_assert のための assert.h の取り込みも検出する | 作業中摘出 (範囲外) | 低 | 対応中 (継続案件 `261130-consumable-backlog-items-phase2`) |
+| BL-001 | コーディング規範の assert の検証コマンドが、static_assert のための assert.h の取り込みも検出する | 作業中摘出 (範囲外) | 低 | 対策済み (継続案件 `261130-consumable-backlog-items-phase2`。ルート 5700010e) |
 
 ## BL-001 コーディング規範の assert の検証コマンドが、static_assert のための assert.h の取り込みも検出する
 
@@ -43,6 +43,7 @@
 - **継続作業での経緯と対処**:
     - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../../../../general/docs/prompts/current/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。
     - 2026-12-02: 継続案件 `261130-consumable-backlog-items-phase2` の最終仕様がユーザーに承認されました (2026-12-02、対話)。この課題の状態を「検討中」から「対応中」へ更新しました。対策は同案件の最終仕様の作業の単位 U03 で行います。
+    - 2026-12-03: 継続案件 `261130-consumable-backlog-items-phase2` の作業の単位 U03 で対策しました。コーディング規範の assert の検証を、assert の使用を探すコマンドと、static_assert のない assert.h の取り込みを探すコマンドの 2 本に分けました (ルート 5700010e)。2 本のコマンドは、どちらも 0 件でした。
 
 ### 影響範囲とリスク
 
