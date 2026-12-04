@@ -77,10 +77,12 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 {
     (void)instance;
     (void)reserved;
+
     if (reason == DLL_PROCESS_ATTACH)
     {
         jsonc_install_allocation_hooks();
     }
+
     return TRUE;
 }
 #endif
@@ -102,10 +104,12 @@ cjson_app_cJSON_ParseJSONCWithLengthOpts(const char *value, size_t buffer_length
     {
         *error_offset = 0U;
     }
+
     if (status == NULL)
     {
         return NULL;
     }
+
     if (value == NULL || buffer_length == SIZE_MAX || memchr(value, '\0', buffer_length) != NULL)
     {
         *status = CJSON_APP_JSONC_INVALID_ARGUMENT;
@@ -119,6 +123,7 @@ cjson_app_cJSON_ParseJSONCWithLengthOpts(const char *value, size_t buffer_length
         *status = CJSON_APP_JSONC_OUT_OF_MEMORY;
         return NULL;
     }
+
     memcpy(normalized, value, buffer_length);
     normalized[buffer_length] = '\0';
 
@@ -129,10 +134,12 @@ cjson_app_cJSON_ParseJSONCWithLengthOpts(const char *value, size_t buffer_length
         {
             *error_offset = unclosed_offset;
         }
+
         cjson_app_cJSON_free(normalized);
         *status = CJSON_APP_JSONC_SYNTAX_ERROR;
         return NULL;
     }
+
     config_strip_trailing_commas(normalized);
 
     /*
@@ -148,24 +155,29 @@ cjson_app_cJSON_ParseJSONCWithLengthOpts(const char *value, size_t buffer_length
         {
             cjson_app_cJSON_Delete(result);
         }
+
         cjson_app_cJSON_free(normalized);
         *status = CJSON_APP_JSONC_OUT_OF_MEMORY;
         return NULL;
     }
+
     if (result == NULL)
     {
         offset = jsonc_syntax_offset(normalized, end, buffer_length);
         cjson_app_cJSON_free(normalized);
+
         if (error_offset != NULL)
         {
             *error_offset = offset;
         }
+
         *status = CJSON_APP_JSONC_SYNTAX_ERROR;
         return NULL;
     }
 
     cjson_app_cJSON_free(normalized);
     *status = CJSON_APP_JSONC_OK;
+
     return result;
 }
 
@@ -176,6 +188,7 @@ CJSON_PUBLIC(cJSON *) cjson_app_cJSON_ParseJSONCWithLength(const char *value, si
     cjson_app_jsonc_status status;
 
     status = CJSON_APP_JSONC_INVALID_ARGUMENT;
+
     return cjson_app_cJSON_ParseJSONCWithLengthOpts(value, buffer_length, &status, NULL);
 }
 
@@ -195,6 +208,7 @@ static void *CJSON_CDECL jsonc_hook_malloc(size_t size)
         jsonc_allocation_failure_count++;
         return NULL;
     }
+
     if (size == 0U)
     {
         total = sizeof(*header);
@@ -203,15 +217,18 @@ static void *CJSON_CDECL jsonc_hook_malloc(size_t size)
     {
         total = sizeof(*header) + size;
     }
+
     block = (unsigned char *)malloc(total);
     if (block == NULL)
     {
         jsonc_allocation_failure_count++;
         return NULL;
     }
+
     header = (jsonc_block_header *)block;
     memset(header, 0, sizeof(*header));
     header->fields.requested_size = size;
+
     return block + sizeof(*header);
 }
 
@@ -228,10 +245,12 @@ static void CJSON_CDECL jsonc_hook_free(void *pointer)
     {
         return;
     }
+
     block = (unsigned char *)pointer - sizeof(*header);
     header = (jsonc_block_header *)block;
     requested = header->fields.requested_size;
     total = sizeof(*header) + requested;
+
     /*
      * 要求サイズとヘッダーの全バイトを 0 にする。
      * volatile は、コンパイラが不要なストアとして除去しないようにするためであり、スレッド同期には使わない。
@@ -239,10 +258,12 @@ static void CJSON_CDECL jsonc_hook_free(void *pointer)
      * see: https://wiki.sei.cmu.edu/confluence/display/c/MSC06-C.+Beware+of+compiler+optimizations
      */
     bytes = (volatile unsigned char *)block;
+
     for (index = 0U; index < total; index++)
     {
         bytes[index] = 0U;
     }
+
     free(block);
 }
 
@@ -286,6 +307,7 @@ static size_t config_strip_comments(char *text)
     int in_block_comment = 0;
 
     block_comment_start = 0U;
+
     for (i = 0U; text[i] != '\0'; i++)
     {
         if (in_line_comment)
@@ -298,8 +320,10 @@ static size_t config_strip_comments(char *text)
             {
                 text[i] = ' ';
             }
+
             continue;
         }
+
         if (in_block_comment)
         {
             if (text[i] == '*' && text[i + 1U] == '/')
@@ -312,8 +336,10 @@ static size_t config_strip_comments(char *text)
             {
                 text[i] = ' ';
             }
+
             continue;
         }
+
         if (in_string)
         {
             if (escaped)
@@ -328,8 +354,10 @@ static size_t config_strip_comments(char *text)
             {
                 in_string = 0;
             }
+
             continue;
         }
+
         if (text[i] == '"')
         {
             in_string = 1;
@@ -348,10 +376,12 @@ static size_t config_strip_comments(char *text)
             in_block_comment = 1;
         }
     }
+
     if (in_block_comment)
     {
         return block_comment_start;
     }
+
     return SIZE_MAX;
 }
 
@@ -378,8 +408,10 @@ static void config_strip_trailing_commas(char *text)
             {
                 in_string = 0;
             }
+
             continue;
         }
+
         if (text[i] == '"')
         {
             in_string = 1;
@@ -388,6 +420,7 @@ static void config_strip_trailing_commas(char *text)
         {
             size_t next = i + 1U;
             size_t previous = i;
+
             while (text[next] == ' ' || text[next] == '\t' || text[next] == '\r' || text[next] == '\n')
             {
                 next++;
@@ -397,6 +430,7 @@ static void config_strip_trailing_commas(char *text)
             {
                 previous--;
             }
+
             if ((text[next] == '}' || text[next] == ']') && previous > 0U && text[previous - 1U] != '{' &&
                 text[previous - 1U] != '[')
             {
@@ -414,10 +448,12 @@ static size_t jsonc_syntax_offset(const char *normalized, const char *end, size_
     {
         return buffer_length;
     }
+
     raw = (size_t)(end - normalized);
     if (raw >= buffer_length)
     {
         return buffer_length;
     }
+
     return raw;
 }

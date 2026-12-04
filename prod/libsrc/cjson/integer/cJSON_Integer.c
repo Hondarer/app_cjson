@@ -126,6 +126,7 @@ cJSON_bool cjson_internal_integer_store_text(cJSON *item, const char *token, con
     {
         return false;
     }
+
     memcpy(buffer, token, length);
     buffer[length] = '\0';
 
@@ -134,14 +135,17 @@ cJSON_bool cjson_internal_integer_store_text(cJSON *item, const char *token, con
     int written;
 
     errno = 0;
+
     if (negative)
     {
         long long value = strtoll(buffer, &endptr, 10);
+
         if ((errno == ERANGE) || (endptr != (buffer + length)))
         {
             cjson_app_cJSON_free(buffer);
             return false;
         }
+
         /* strtoll / strtoull で解釈し直した値から表記を作り直すことで、
            先頭のゼロや "-0" を正規化する ("007" -> "7"、"-0" -> "0")。 */
         written = snprintf(text, sizeof(text), "%" PRId64, (int64_t)value);
@@ -149,11 +153,13 @@ cJSON_bool cjson_internal_integer_store_text(cJSON *item, const char *token, con
     else
     {
         unsigned long long value = strtoull(buffer, &endptr, 10);
+
         if ((errno == ERANGE) || (endptr != (buffer + length)))
         {
             cjson_app_cJSON_free(buffer);
             return false;
         }
+
         written = snprintf(text, sizeof(text), "%" PRIu64, (uint64_t)value);
     }
 
@@ -171,12 +177,14 @@ cJSON_bool cjson_internal_integer_store_text(cJSON *item, const char *token, con
     {
         return false;
     }
+
     memcpy(stored, text, (size_t)written + 1U);
 
     if (item->valuestring != NULL)
     {
         cjson_app_cJSON_free(item->valuestring);
     }
+
     item->valuestring = stored;
 
     return true;
@@ -205,22 +213,27 @@ const char *cjson_internal_integer_text(const cJSON *item)
     double restored;
 
     errno = 0;
+
     if (negative)
     {
         long long value = strtoll(item->valuestring, &endptr, 10);
+
         if ((errno == ERANGE) || (endptr != (item->valuestring + length)))
         {
             return NULL;
         }
+
         restored = (double)value;
     }
     else
     {
         unsigned long long value = strtoull(item->valuestring, &endptr, 10);
+
         if ((errno == ERANGE) || (endptr != (item->valuestring + length)))
         {
             return NULL;
         }
+
         restored = (double)value;
     }
 
@@ -327,10 +340,12 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt8Value(const cJSON *item, int8_t 
     {
         return false;
     }
+
     if (value_out != NULL)
     {
         *value_out = (int8_t)value;
     }
+
     return true;
 }
 
@@ -344,10 +359,12 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt8Value(const cJSON *item, uint8_
     {
         return false;
     }
+
     if (value_out != NULL)
     {
         *value_out = (uint8_t)value;
     }
+
     return true;
 }
 
@@ -361,10 +378,12 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt16Value(const cJSON *item, int16_
     {
         return false;
     }
+
     if (value_out != NULL)
     {
         *value_out = (int16_t)value;
     }
+
     return true;
 }
 
@@ -378,10 +397,12 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt16Value(const cJSON *item, uint1
     {
         return false;
     }
+
     if (value_out != NULL)
     {
         *value_out = (uint16_t)value;
     }
+
     return true;
 }
 
@@ -395,10 +416,12 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt32Value(const cJSON *item, int32_
     {
         return false;
     }
+
     if (value_out != NULL)
     {
         *value_out = (int32_t)value;
     }
+
     return true;
 }
 
@@ -412,10 +435,12 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt32Value(const cJSON *item, uint3
     {
         return false;
     }
+
     if (value_out != NULL)
     {
         *value_out = (uint32_t)value;
     }
+
     return true;
 }
 
@@ -429,10 +454,12 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt64Value(const cJSON *item, int64_
     {
         return false;
     }
+
     if (value_out != NULL)
     {
         *value_out = value;
     }
+
     return true;
 }
 
@@ -446,10 +473,12 @@ CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt64Value(const cJSON *item, uint6
     {
         return false;
     }
+
     if (value_out != NULL)
     {
         *value_out = value;
     }
+
     return true;
 }
 
@@ -486,6 +515,7 @@ static cJSON_bool is_plain_integer_token(const char *token, const size_t length,
     }
 
     *negative_out = negative;
+
     return true;
 }
 
@@ -553,10 +583,12 @@ static cJSON_bool try_get_signed(const cJSON *item, int64_t *value_out)
                保証されている (cjson_internal_integer_store_text 参照)。 */
             errno = 0;
             long long value = strtoll(text, &endptr, 10);
+
             if (errno == ERANGE)
             {
                 return false;
             }
+
             *value_out = (int64_t)value;
             return true;
         }
@@ -569,6 +601,7 @@ static cJSON_bool try_get_signed(const cJSON *item, int64_t *value_out)
         {
             return false;
         }
+
         *value_out = (int64_t)value;
         return true;
     }
@@ -582,12 +615,14 @@ static cJSON_bool try_get_signed(const cJSON *item, int64_t *value_out)
     {
         return false;
     }
+
     if (raw != (double)(int64_t)raw)
     {
         return false;
     }
 
     *value_out = (int64_t)raw;
+
     return true;
 }
 
@@ -612,10 +647,12 @@ static cJSON_bool try_get_unsigned(const cJSON *item, uint64_t *value_out)
         char *endptr = NULL;
         errno = 0;
         unsigned long long value = strtoull(text, &endptr, 10);
+
         if (errno == ERANGE)
         {
             return false;
         }
+
         *value_out = (uint64_t)value;
         return true;
     }
@@ -626,12 +663,14 @@ static cJSON_bool try_get_unsigned(const cJSON *item, uint64_t *value_out)
     {
         return false;
     }
+
     if (raw != (double)(uint64_t)raw)
     {
         return false;
     }
 
     *value_out = (uint64_t)raw;
+
     return true;
 }
 
@@ -646,12 +685,14 @@ static cJSON_bool get_signed_ranged(const cJSON *item, const int64_t min_value, 
     {
         return false;
     }
+
     if ((value < min_value) || (value > max_value))
     {
         return false;
     }
 
     *value_out = value;
+
     return true;
 }
 
@@ -665,11 +706,13 @@ static cJSON_bool get_unsigned_ranged(const cJSON *item, const uint64_t max_valu
     {
         return false;
     }
+
     if (value > max_value)
     {
         return false;
     }
 
     *value_out = value;
+
     return true;
 }
