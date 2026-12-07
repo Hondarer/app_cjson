@@ -24,16 +24,13 @@ TEST_F(cjsonIntegrationTest, parse_and_print_roundtrip)
     // Assert
     ASSERT_NE(nullptr, root); // [確認_正常系] - cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
     cJSON *name = cjson_app_cJSON_GetObjectItemCaseSensitive(root, "name");
-    ASSERT_NE(
-        nullptr,
-        name); // [確認_正常系] - "name" を取得した cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
-    EXPECT_STREQ("cjson",
-                 cjson_app_cJSON_GetStringValue(
-                     name)); // [確認_正常系] - cjson_app_cJSON_GetStringValue() の戻り値が "cjson" であること。
+    // [確認_正常系] - "name" を取得した cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr, name);
+    // [確認_正常系] - cjson_app_cJSON_GetStringValue() の戻り値が "cjson" であること。
+    EXPECT_STREQ("cjson", cjson_app_cJSON_GetStringValue(name));
     cJSON *version = cjson_app_cJSON_GetObjectItemCaseSensitive(root, "version");
-    ASSERT_NE(
-        nullptr,
-        version); // [確認_正常系] - "version" を取得した cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
+    // [確認_正常系] - "version" を取得した cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr, version);
     EXPECT_EQ(1, version->valueint); // [確認_正常系] - version->valueint が 1 であること。
 
     // Cleanup
@@ -73,9 +70,8 @@ TEST_F(cjsonIntegrationTest, utils_merge_patch_applies_patch)
     // Assert
     ASSERT_NE(nullptr, merged); // [確認_正常系] - cjson_app_cJSONUtils_MergePatch() の戻り値が nullptr 以外であること。
     cJSON *version = cjson_app_cJSON_GetObjectItemCaseSensitive(merged, "version");
-    ASSERT_NE(
-        nullptr,
-        version); // [確認_正常系] - マージ後に "version" を取得した cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
+    // [確認_正常系] - マージ後に "version" を取得した cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr, version);
     EXPECT_EQ(2, version->valueint); // [確認_正常系] - version->valueint が 2 であること。
 
     // Cleanup

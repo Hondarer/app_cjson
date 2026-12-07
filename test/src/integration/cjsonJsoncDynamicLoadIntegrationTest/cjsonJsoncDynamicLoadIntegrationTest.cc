@@ -124,11 +124,11 @@ TEST(cjsonJsoncDynamicLoadIntegrationTest, public_api_works_on_threads_after_dyn
     second.join();
 
     // Assert
-    EXPECT_EQ(CJSON_APP_JSONC_OK,
-              first_result.status);   // [確認_正常系] - 動的読み込み後の 1 つ目のスレッドで解析が成功したこと。
+    // [確認_正常系] - 動的読み込み後の 1 つ目のスレッドで解析が成功したこと。
+    EXPECT_EQ(CJSON_APP_JSONC_OK, first_result.status);
     EXPECT_EQ(1, first_result.value); // [確認_正常系] - 1 つ目のスレッドの解析値が保持されたこと。
-    EXPECT_EQ(CJSON_APP_JSONC_OK,
-              second_result.status);   // [確認_正常系] - 動的読み込み後の 2 つ目のスレッドで解析が成功したこと。
+    // [確認_正常系] - 動的読み込み後の 2 つ目のスレッドで解析が成功したこと。
+    EXPECT_EQ(CJSON_APP_JSONC_OK, second_result.status);
     EXPECT_EQ(2, second_result.value); // [確認_正常系] - 2 つ目のスレッドの解析値が保持されたこと。
 
     // Cleanup
