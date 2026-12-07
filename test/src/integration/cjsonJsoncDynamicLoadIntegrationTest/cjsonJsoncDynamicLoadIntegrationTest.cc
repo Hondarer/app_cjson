@@ -99,7 +99,7 @@ void parse_on_thread(parse_opts_fn parse_opts, delete_fn delete_tree, get_item_f
 } // namespace
 
 // 動的に読み込んだ libcjson_app の公開 API を複数スレッドから呼び出せることの確認
-TEST(cjsonJsoncDynamicLoadTest, public_api_works_on_threads_after_dynamic_load)
+TEST(cjsonJsoncDynamicLoadIntegrationTest, public_api_works_on_threads_after_dynamic_load)
 {
     // Arrange
     // Windows Vista 以降は、LoadLibrary した DLL の __declspec(thread) を使える。

@@ -4,12 +4,12 @@
 #include <cJSON_PatchCheck.h>
 #include <cJSON_Utils.h>
 
-class cjsonTest : public Test
+class cjsonIntegrationTest : public Test
 {
 };
 
 // JSON のパース結果が元の値と一致することの確認
-TEST_F(cjsonTest, parse_and_print_roundtrip)
+TEST_F(cjsonIntegrationTest, parse_and_print_roundtrip)
 {
     // Arrange
     // [状態] - name が "cjson"、version が 1 の JSON 文字列を用意する。
@@ -41,7 +41,7 @@ TEST_F(cjsonTest, parse_and_print_roundtrip)
 }
 
 // 不正な JSON のパースが NULL を返すことの確認
-TEST_F(cjsonTest, parse_invalid_json_returns_null)
+TEST_F(cjsonIntegrationTest, parse_invalid_json_returns_null)
 {
     // Arrange
     const char *input = "{invalid"; // [状態] - 不正な JSON 文字列 "{invalid" を用意する。
@@ -57,7 +57,7 @@ TEST_F(cjsonTest, parse_invalid_json_returns_null)
 }
 
 // MergePatch が patch を適用することの確認
-TEST_F(cjsonTest, utils_merge_patch_applies_patch)
+TEST_F(cjsonIntegrationTest, utils_merge_patch_applies_patch)
 {
     // Arrange
     // [状態] - name が "cjson"、version が 1 の target を用意する。

@@ -7,7 +7,7 @@
 
 #include <cstdint>
 
-class cjsonIntegerTest : public Test
+class cjsonIntegerIntegrationTest : public Test
 {
 };
 
@@ -46,7 +46,7 @@ std::string printAndDelete(cJSON *item)
 } // namespace
 
 // double では表現できない整数がパースと出力を往復しても壊れないことの確認
-TEST_F(cjsonIntegerTest, roundtrip_keeps_integers_beyond_double_precision)
+TEST_F(cjsonIntegerIntegrationTest, roundtrip_keeps_integers_beyond_double_precision)
 {
     // Arrange
     const char *input = "[9007199254740993,-9223372036854775808,9223372036854775807,18446744073709551615]";
@@ -63,7 +63,7 @@ TEST_F(cjsonIntegerTest, roundtrip_keeps_integers_beyond_double_precision)
 }
 
 // 小数と指数を含む数値が従来の double 経路のまま扱われることの確認
-TEST_F(cjsonIntegerTest, fraction_and_exponent_keep_double_path)
+TEST_F(cjsonIntegerIntegrationTest, fraction_and_exponent_keep_double_path)
 {
     // Arrange
     const char *input = "[1.5,1e3,-2.25]"; // [状態] - 小数と指数を含む JSON 配列を用意する。
@@ -79,7 +79,7 @@ TEST_F(cjsonIntegerTest, fraction_and_exponent_keep_double_path)
 }
 
 // 先頭のゼロと負のゼロが正規化されることの確認
-TEST_F(cjsonIntegerTest, normalizes_leading_zero_and_negative_zero)
+TEST_F(cjsonIntegerIntegrationTest, normalizes_leading_zero_and_negative_zero)
 {
     // Arrange
     const char *input = "[007,-0]"; // [状態] - 先頭ゼロと負のゼロを含む JSON 配列を用意する。
@@ -94,7 +94,7 @@ TEST_F(cjsonIntegerTest, normalizes_leading_zero_and_negative_zero)
 }
 
 // 8 種類の生成関数が期待する表記を出力することの確認
-TEST_F(cjsonIntegerTest, create_functions_emit_expected_text)
+TEST_F(cjsonIntegerIntegrationTest, create_functions_emit_expected_text)
 {
     // Arrange
 
@@ -123,7 +123,7 @@ TEST_F(cjsonIntegerTest, create_functions_emit_expected_text)
 }
 
 // 取得関数が境界値で成功し、範囲外で失敗して格納先を変えないことの確認
-TEST_F(cjsonIntegerTest, get_value_checks_range_boundaries)
+TEST_F(cjsonIntegerIntegrationTest, get_value_checks_range_boundaries)
 {
     // Arrange
     cJSON *inRange = cjson_app_cJSON_CreateInt32(127);    // [状態] - int8_t の上限に収まる項目を用意する。
@@ -162,7 +162,7 @@ TEST_F(cjsonIntegerTest, get_value_checks_range_boundaries)
 }
 
 // int64_t を超える値が符号なしの取得関数でのみ得られることの確認
-TEST_F(cjsonIntegerTest, value_beyond_int64_requires_unsigned_getter)
+TEST_F(cjsonIntegerIntegrationTest, value_beyond_int64_requires_unsigned_getter)
 {
     // Arrange
     cJSON *item = cjson_app_cJSON_CreateUInt64(UINT64_MAX); // [状態] - int64_t に収まらない値の項目を用意する。
@@ -189,7 +189,7 @@ TEST_F(cjsonIntegerTest, value_beyond_int64_requires_unsigned_getter)
 }
 
 // 正確な整数を保持しない通常の数値からも取得できることの確認
-TEST_F(cjsonIntegerTest, get_value_works_for_plain_number)
+TEST_F(cjsonIntegerIntegrationTest, get_value_works_for_plain_number)
 {
     // Arrange
     // [状態] - 従来の cjson_app_cJSON_CreateNumber() で数値項目を用意する。
@@ -215,7 +215,7 @@ TEST_F(cjsonIntegerTest, get_value_works_for_plain_number)
 }
 
 // 既存フィールドの挙動が従来どおり保たれることの確認
-TEST_F(cjsonIntegerTest, legacy_fields_keep_previous_behavior)
+TEST_F(cjsonIntegerIntegrationTest, legacy_fields_keep_previous_behavior)
 {
     // Arrange
     cJSON *root = cjson_app_cJSON_Parse("{\"v\":9007199254740993}"); // [状態] - 2^53+1 を値に持つ JSON を用意する。
@@ -242,7 +242,7 @@ TEST_F(cjsonIntegerTest, legacy_fields_keep_previous_behavior)
 }
 
 // 複製しても正確な整数が保たれることの確認
-TEST_F(cjsonIntegerTest, duplicate_keeps_exact_integer)
+TEST_F(cjsonIntegerIntegrationTest, duplicate_keeps_exact_integer)
 {
     // Arrange
     cJSON *root = cjson_app_cJSON_Parse("[9007199254740993]"); // [状態] - 2^53+1 を含む配列を用意する。
@@ -265,7 +265,7 @@ TEST_F(cjsonIntegerTest, duplicate_keeps_exact_integer)
 }
 
 // 比較が double では区別できない 2 値を区別することの確認
-TEST_F(cjsonIntegerTest, compare_distinguishes_values_beyond_double_precision)
+TEST_F(cjsonIntegerIntegrationTest, compare_distinguishes_values_beyond_double_precision)
 {
     // Arrange
     cJSON *left = cjson_app_cJSON_CreateUInt64(18446744073709551615ULL); // [状態] - UINT64_MAX の項目を用意する。
@@ -304,7 +304,7 @@ TEST_F(cjsonIntegerTest, compare_distinguishes_values_beyond_double_precision)
 // 同等の代入を直接書く。
 
 // フィールドを直接書き換えた項目が従来の double 経路へ落ちることの確認
-TEST_F(cjsonIntegerTest, direct_field_write_falls_back_to_double_path)
+TEST_F(cjsonIntegerIntegrationTest, direct_field_write_falls_back_to_double_path)
 {
     // Arrange
     cJSON *item = cjson_app_cJSON_CreateInt64(9007199254740993LL); // [状態] - 2^53+1 を保持する項目を用意する。
@@ -327,7 +327,7 @@ TEST_F(cjsonIntegerTest, direct_field_write_falls_back_to_double_path)
 }
 
 // JSON Patch による差し替え後に新しい値が出力されることの確認
-TEST_F(cjsonIntegerTest, apply_patches_replaces_exact_integer)
+TEST_F(cjsonIntegerIntegrationTest, apply_patches_replaces_exact_integer)
 {
     // Arrange
     cJSON *object = cjson_app_cJSON_Parse("{\"v\":9007199254740993}"); // [状態] - 2^53+1 を値に持つ対象を用意する。
