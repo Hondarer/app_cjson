@@ -50,6 +50,15 @@ static_assert(sizeof(jsonc_block_header) % _Alignof(max_align_t) == 0U,
               "JSONC の確保ヘッダーの大きさが整列の倍数ではありません");
 static_assert(sizeof(jsonc_block_header) > 0U, "JSONC の確保ヘッダーが空です");
 
+/* コメントを取り除く走査で、現在の文字が属する範囲です。 */
+typedef enum config_strip_state
+{
+    CONFIG_STRIP_STATE_CODE = 0,         /* 文字列とコメントの外 */
+    CONFIG_STRIP_STATE_STRING = 1,       /* 文字列リテラルの中 */
+    CONFIG_STRIP_STATE_LINE_COMMENT = 2, /* 行コメントの中 */
+    CONFIG_STRIP_STATE_BLOCK_COMMENT = 3 /* ブロック コメントの中 */
+} config_strip_state;
+
 /* このスレッドで、フックが確保に失敗した回数です。解析の開始時の値と比べます。 */
 static CJSON_APP_THREAD_LOCAL size_t jsonc_allocation_failure_count = 0U;
 
@@ -301,20 +310,18 @@ static size_t config_strip_comments(char *text)
 {
     size_t i;
     size_t block_comment_start;
-    int in_string = 0;
+    config_strip_state state = CONFIG_STRIP_STATE_CODE;
     int escaped = 0;
-    int in_line_comment = 0;
-    int in_block_comment = 0;
 
     block_comment_start = 0U;
 
     for (i = 0U; text[i] != '\0'; i++)
     {
-        if (in_line_comment)
+        if (state == CONFIG_STRIP_STATE_LINE_COMMENT)
         {
             if (text[i] == '\n' || text[i] == '\r')
             {
-                in_line_comment = 0;
+                state = CONFIG_STRIP_STATE_CODE;
             }
             else
             {
@@ -324,13 +331,13 @@ static size_t config_strip_comments(char *text)
             continue;
         }
 
-        if (in_block_comment)
+        if (state == CONFIG_STRIP_STATE_BLOCK_COMMENT)
         {
             if (text[i] == '*' && text[i + 1U] == '/')
             {
                 text[i] = ' ';
                 text[++i] = ' ';
-                in_block_comment = 0;
+                state = CONFIG_STRIP_STATE_CODE;
             }
             else if (text[i] != '\n' && text[i] != '\r')
             {
@@ -340,7 +347,7 @@ static size_t config_strip_comments(char *text)
             continue;
         }
 
-        if (in_string)
+        if (state == CONFIG_STRIP_STATE_STRING)
         {
             if (escaped)
             {
@@ -352,7 +359,7 @@ static size_t config_strip_comments(char *text)
             }
             else if (text[i] == '"')
             {
-                in_string = 0;
+                state = CONFIG_STRIP_STATE_CODE;
             }
 
             continue;
@@ -360,24 +367,24 @@ static size_t config_strip_comments(char *text)
 
         if (text[i] == '"')
         {
-            in_string = 1;
+            state = CONFIG_STRIP_STATE_STRING;
         }
         else if (text[i] == '/' && text[i + 1U] == '/')
         {
             text[i++] = ' ';
             text[i] = ' ';
-            in_line_comment = 1;
+            state = CONFIG_STRIP_STATE_LINE_COMMENT;
         }
         else if (text[i] == '/' && text[i + 1U] == '*')
         {
             block_comment_start = i;
             text[i++] = ' ';
             text[i] = ' ';
-            in_block_comment = 1;
+            state = CONFIG_STRIP_STATE_BLOCK_COMMENT;
         }
     }
 
-    if (in_block_comment)
+    if (state == CONFIG_STRIP_STATE_BLOCK_COMMENT)
     {
         return block_comment_start;
     }

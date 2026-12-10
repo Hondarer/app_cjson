@@ -16,6 +16,7 @@
 
 #include <cJSON.h>
 #include <cJSON_PatchCheck.h>
+#include <assert.h>
 
 #ifdef __cplusplus
 extern "C"
@@ -31,6 +32,7 @@ extern "C"
         CJSON_APP_JSONC_INVALID_ARGUMENT =
             3 /**< value が NULL、buffer_length が SIZE_MAX、または入力に NUL が含まれます。 */
     } cjson_app_jsonc_status;
+    static_assert(sizeof(cjson_app_jsonc_status) == sizeof(int), "cjson_app_jsonc_status must be int-sized");
 
     /**
      *  @brief          コメントと末尾カンマを含む JSONC 文字列を解析します。
