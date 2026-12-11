@@ -67,7 +67,7 @@ extern "C"
  *  @param[in]      value   保持する値。
  *  @return         生成した項目。確保に失敗した場合は NULL。
  *
- *  生成した項目は @ref cjson_app_cJSON_Delete で解放してください。
+ *  生成した項目は `cjson_app_cJSON_Delete` で解放してください。
  *
  *  @par            スレッド セーフ
  *  本関数はスレッド セーフです。
@@ -79,7 +79,7 @@ extern "C"
  *  @param[in]      value   保持する値。
  *  @return         生成した項目。確保に失敗した場合は NULL。
  *
- *  生成した項目は @ref cjson_app_cJSON_Delete で解放してください。
+ *  生成した項目は `cjson_app_cJSON_Delete` で解放してください。
  *
  *  @par            スレッド セーフ
  *  本関数はスレッド セーフです。
@@ -91,7 +91,7 @@ extern "C"
  *  @param[in]      value   保持する値。
  *  @return         生成した項目。確保に失敗した場合は NULL。
  *
- *  生成した項目は @ref cjson_app_cJSON_Delete で解放してください。
+ *  生成した項目は `cjson_app_cJSON_Delete` で解放してください。
  *
  *  @par            スレッド セーフ
  *  本関数はスレッド セーフです。
@@ -103,7 +103,7 @@ extern "C"
  *  @param[in]      value   保持する値。
  *  @return         生成した項目。確保に失敗した場合は NULL。
  *
- *  生成した項目は @ref cjson_app_cJSON_Delete で解放してください。
+ *  生成した項目は `cjson_app_cJSON_Delete` で解放してください。
  *
  *  @par            スレッド セーフ
  *  本関数はスレッド セーフです。
@@ -115,7 +115,7 @@ extern "C"
  *  @param[in]      value   保持する値。
  *  @return         生成した項目。確保に失敗した場合は NULL。
  *
- *  生成した項目は @ref cjson_app_cJSON_Delete で解放してください。
+ *  生成した項目は `cjson_app_cJSON_Delete` で解放してください。
  *
  *  @par            スレッド セーフ
  *  本関数はスレッド セーフです。
@@ -127,7 +127,7 @@ extern "C"
  *  @param[in]      value   保持する値。
  *  @return         生成した項目。確保に失敗した場合は NULL。
  *
- *  生成した項目は @ref cjson_app_cJSON_Delete で解放してください。
+ *  生成した項目は `cjson_app_cJSON_Delete` で解放してください。
  *
  *  @par            スレッド セーフ
  *  本関数はスレッド セーフです。
@@ -139,7 +139,7 @@ extern "C"
  *  @param[in]      value   保持する値。
  *  @return         生成した項目。確保に失敗した場合は NULL。
  *
- *  生成した項目は @ref cjson_app_cJSON_Delete で解放してください。
+ *  生成した項目は `cjson_app_cJSON_Delete` で解放してください。
  *
  *  @par            スレッド セーフ
  *  本関数はスレッド セーフです。
@@ -151,7 +151,7 @@ extern "C"
  *  @param[in]      value   保持する値。
  *  @return         生成した項目。確保に失敗した場合は NULL。
  *
- *  生成した項目は @ref cjson_app_cJSON_Delete で解放してください。
+ *  生成した項目は `cjson_app_cJSON_Delete` で解放してください。
  *
  *  @par            スレッド セーフ
  *  本関数はスレッド セーフです。
@@ -161,7 +161,7 @@ extern "C"
     /**
  *  @brief          項目の値を 8 ビット符号付き整数として取得します。
  *  @param[in]      item        対象。NULL を渡せます。
- *  @param[out]     value_out   値の格納先。NULL を渡せます。
+ *  @param[out]     value_out   値の格納先。NULL を渡した場合は値を格納せず、取得できるかどうかだけを戻り値で返します。
  *  @return         取得できれば真、そうでなければ偽。
  *
  *  次のいずれかに該当する場合は偽を返し、@p value_out を変更しません。\n
@@ -182,7 +182,7 @@ extern "C"
     /**
  *  @brief          項目の値を 8 ビット符号なし整数として取得します。
  *  @param[in]      item        対象。NULL を渡せます。
- *  @param[out]     value_out   値の格納先。NULL を渡せます。
+ *  @param[out]     value_out   値の格納先。NULL を渡した場合は値を格納せず、取得できるかどうかだけを戻り値で返します。
  *  @return         取得できれば真、そうでなければ偽。
  *
  *  次のいずれかに該当する場合は偽を返し、@p value_out を変更しません。\n
@@ -203,7 +203,7 @@ extern "C"
     /**
  *  @brief          項目の値を 16 ビット符号付き整数として取得します。
  *  @param[in]      item        対象。NULL を渡せます。
- *  @param[out]     value_out   値の格納先。NULL を渡せます。
+ *  @param[out]     value_out   値の格納先。NULL を渡した場合は値を格納せず、取得できるかどうかだけを戻り値で返します。
  *  @return         取得できれば真、そうでなければ偽。
  *
  *  次のいずれかに該当する場合は偽を返し、@p value_out を変更しません。\n
@@ -224,7 +224,7 @@ extern "C"
     /**
  *  @brief          項目の値を 16 ビット符号なし整数として取得します。
  *  @param[in]      item        対象。NULL を渡せます。
- *  @param[out]     value_out   値の格納先。NULL を渡せます。
+ *  @param[out]     value_out   値の格納先。NULL を渡した場合は値を格納せず、取得できるかどうかだけを戻り値で返します。
  *  @return         取得できれば真、そうでなければ偽。
  *
  *  次のいずれかに該当する場合は偽を返し、@p value_out を変更しません。\n
@@ -245,7 +245,7 @@ extern "C"
     /**
  *  @brief          項目の値を 32 ビット符号付き整数として取得します。
  *  @param[in]      item        対象。NULL を渡せます。
- *  @param[out]     value_out   値の格納先。NULL を渡せます。
+ *  @param[out]     value_out   値の格納先。NULL を渡した場合は値を格納せず、取得できるかどうかだけを戻り値で返します。
  *  @return         取得できれば真、そうでなければ偽。
  *
  *  次のいずれかに該当する場合は偽を返し、@p value_out を変更しません。\n
@@ -266,7 +266,7 @@ extern "C"
     /**
  *  @brief          項目の値を 32 ビット符号なし整数として取得します。
  *  @param[in]      item        対象。NULL を渡せます。
- *  @param[out]     value_out   値の格納先。NULL を渡せます。
+ *  @param[out]     value_out   値の格納先。NULL を渡した場合は値を格納せず、取得できるかどうかだけを戻り値で返します。
  *  @return         取得できれば真、そうでなければ偽。
  *
  *  次のいずれかに該当する場合は偽を返し、@p value_out を変更しません。\n
@@ -287,7 +287,7 @@ extern "C"
     /**
  *  @brief          項目の値を 64 ビット符号付き整数として取得します。
  *  @param[in]      item        対象。NULL を渡せます。
- *  @param[out]     value_out   値の格納先。NULL を渡せます。
+ *  @param[out]     value_out   値の格納先。NULL を渡した場合は値を格納せず、取得できるかどうかだけを戻り値で返します。
  *  @return         取得できれば真、そうでなければ偽。
  *
  *  次のいずれかに該当する場合は偽を返し、@p value_out を変更しません。\n
@@ -308,7 +308,7 @@ extern "C"
     /**
  *  @brief          項目の値を 64 ビット符号なし整数として取得します。
  *  @param[in]      item        対象。NULL を渡せます。
- *  @param[out]     value_out   値の格納先。NULL を渡せます。
+ *  @param[out]     value_out   値の格納先。NULL を渡した場合は値を格納せず、取得できるかどうかだけを戻り値で返します。
  *  @return         取得できれば真、そうでなければ偽。
  *
  *  次のいずれかに該当する場合は偽を返し、@p value_out を変更しません。\n

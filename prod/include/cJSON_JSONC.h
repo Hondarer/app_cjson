@@ -23,7 +23,7 @@ extern "C"
 {
 #endif
 
-    /** JSONC の解析の結果の種別です。 */
+    /** @brief JSONC の解析の結果の種別です。 */
     typedef enum cjson_app_jsonc_status
     {
         CJSON_APP_JSONC_OK = 0,            /**< 解析に成功しました。 */
@@ -43,7 +43,7 @@ extern "C"
      *
      *  スラッシュ 2 個の行コメントと、スラッシュ・アスタリスクで囲むブロック
      *  コメント、およびオブジェクトと配列の末尾カンマを受け付けます。
-     *  入力文字列は変更しません。戻り値は @ref cjson_app_cJSON_Delete で解放してください。
+     *  入力文字列は変更しません。戻り値は `cjson_app_cJSON_Delete` で解放してください。
      *  value が NULL、buffer_length が SIZE_MAX、または入力に NUL が含まれる場合は NULL を返します。
      *  解析の間に、このスレッドで cJSON の確保が失敗した場合は、cJSON の解析が成功しても
      *  結果を解放して NULL を返します。整数の付加情報の確保の失敗も対象です。\n
@@ -86,7 +86,7 @@ extern "C"
      *  フックは libcjson_app の cJSON API 全体、cJSON_Utils、整数拡張に適用します。確保ごとにヘッダー分の容量が増え、解放時に要求サイズ全体を消去します。\n
      *  cJSON_InitHooks() による解除・再差し替えは禁止します。確保領域と出力バッファーは cjson_app_cJSON_free() で解放します。\n
      *  通常の free() と realloc() は使わず、通常の malloc() で確保した領域を cJSON の値やキーへ代入しません。\n
-     *  入力文字列は変更しません。戻り値は @ref cjson_app_cJSON_Delete で解放してください。
+     *  入力文字列は変更しません。戻り値は `cjson_app_cJSON_Delete` で解放してください。
      *
      *  @par            スレッド セーフ
      *  本関数は条件付きスレッド セーフです。\n
