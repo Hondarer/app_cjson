@@ -57,8 +57,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_HasExactInteger(const cJSON *item);
 
@@ -174,8 +174,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt8Value(const cJSON *item, int8_t *value_out);
 
@@ -195,8 +195,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt8Value(const cJSON *item, uint8_t *value_out);
 
@@ -216,8 +216,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt16Value(const cJSON *item, int16_t *value_out);
 
@@ -237,8 +237,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt16Value(const cJSON *item, uint16_t *value_out);
 
@@ -258,8 +258,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt32Value(const cJSON *item, int32_t *value_out);
 
@@ -279,8 +279,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt32Value(const cJSON *item, uint32_t *value_out);
 
@@ -300,8 +300,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetInt64Value(const cJSON *item, int64_t *value_out);
 
@@ -321,8 +321,8 @@ extern "C"
  *
  *  @par            スレッド セーフ
  *  本関数は条件付きスレッド セーフです。\n
- *  異なる @p item に対する操作は同時に実行できます。\n
- *  同一 @p item に対する操作は、呼び出し側で直列化してください。
+ *  ほかのスレッドが同じ @p item を変更していない場合は、同一の @p item に対する呼び出しも含めて、同時に実行できます。\n
+ *  @p item を変更する操作と同時に呼び出す場合は、呼び出し側で直列化してください。
  */
     CJSON_PUBLIC(cJSON_bool) cjson_app_cJSON_GetUInt64Value(const cJSON *item, uint64_t *value_out);
 
