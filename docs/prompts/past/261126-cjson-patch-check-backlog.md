@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-28 18:08:00 JST
-最終更新エージェント: agy / セッション ID: f1717ab7-aaa3-487b-8275-84c421514770
+最終更新日時: 2026-12-11 07:51:32 JST
+最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 継続作業 `261125-consumable-backlog-items` の `../../../../general/docs/prompts/past/261125-consumable-backlog-items-overview.md` (全体管理文書)、`../../../../general/docs/prompts/past/261125-consumable-backlog-items-design.md` (最終仕様)、`../../../../general/docs/prompts/past/261125-consumable-backlog-items-lightadr.md` (簡易 ADR)。この残課題は、その案件の統合の単位 U3 (BL-012) の作業中に摘出しました。いずれも削除されている場合があります。
 下流文書: 継続作業 `261128-cjson-patch-marker` の `261128-cjson-patch-marker-overview.md` (全体管理文書)、`261128-cjson-patch-marker-discussion.md` (検討用 Markdown)、`261128-cjson-patch-marker-lightadr.md` (簡易 ADR)、`261128-cjson-patch-marker-design.md` (最終仕様)、`261128-cjson-patch-marker-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -17,7 +17,7 @@
 
 案件名: `cjson-patch-check`  
 作成日: `2026-11-26`  
-整理状態: 随時追記中
+整理状態: 整理済み
 
 この文書は、見送る決定がなされた問題点や、作業中に潜在的な問題や別問題として判明したものの、今回は対策しなかった最終的な残渣 (残課題) を記録したものです。作業期間中は気付いた時点で随時追記し、設計および実装・検証作業がすべて完了した後に、再構築して整理します。当該作業中に解消した問題や、仕様・制約として容認した問題点は整理時に除外します。後続の継続作業でこの文書の残課題を対策する場合は、このファイルや記載を削除せず、継続作業の開始時から進行に応じて各項目の状態および経緯と対処を随時更新します。また、フェーズ分けした対策で未対処の項目がある場合は、最新作業の backlog にも転記します。
 
