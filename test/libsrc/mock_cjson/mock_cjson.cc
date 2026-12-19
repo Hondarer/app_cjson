@@ -80,8 +80,8 @@ void trace_void(const char *func, const char *caller_file, const int caller_line
     extern "C" return_type mock_##api_name mock_parameters \
     { \
         return_type return_value; \
-        if (_mock_cjson != nullptr) \
-            return_value = _mock_cjson->api_name mock_arguments; \
+        if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_cjson); mock_call) \
+            return_value = mock_call->api_name mock_arguments; \
         else \
             return_value = delegate_real_##api_name mock_arguments; \
         trace_result(#api_name, caller_file, caller_line, caller_function, return_value); \
@@ -108,8 +108,8 @@ void trace_void(const char *func, const char *caller_file, const int caller_line
     } \
     extern "C" return_type mock_##api_name mock_parameters \
     { \
-        if (_mock_cjson != nullptr) \
-            _mock_cjson->api_name mock_arguments; \
+        if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_cjson); mock_call) \
+            mock_call->api_name mock_arguments; \
         else \
             delegate_real_##api_name mock_arguments; \
         trace_void(#api_name, caller_file, caller_line, caller_function); \
