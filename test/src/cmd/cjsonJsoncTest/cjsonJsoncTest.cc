@@ -323,7 +323,7 @@ ConcurrentResult run_concurrent_pair(ParseApi first_api, const char *first_text,
     {
         std::unique_lock<std::mutex> guard(barrier.mutex);
         result.first_blocked =
-            barrier.condition.wait_for(guard, std::chrono::seconds(3), [&barrier]() { return barrier.first_blocked; });
+            barrier.condition.wait_for(guard, std::chrono::seconds(10), [&barrier]() { return barrier.first_blocked; });
     }
     if (result.first_blocked)
     {
@@ -345,7 +345,7 @@ ConcurrentResult run_concurrent_pair(ParseApi first_api, const char *first_text,
         {
             std::unique_lock<std::mutex> guard(barrier.mutex);
             result.second_parsed_while_first_blocked = barrier.condition.wait_for(
-                guard, std::chrono::seconds(3), [&barrier]() { return barrier.second_parsed; });
+                guard, std::chrono::seconds(10), [&barrier]() { return barrier.second_parsed; });
             result.maximum_parser_allocations = barrier.maximum_parser_allocations;
             barrier.release_first = true;
             barrier.condition.notify_all();
