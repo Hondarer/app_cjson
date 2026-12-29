@@ -381,8 +381,8 @@ class cjsonJsoncTest : public Test
         wipe_count.store(0U);
         wipe_failure_count.store(0U);
         unknown_free_count.store(0U);
-        ON_CALL(mock_stdlib, malloc(_, _, _, _)).WillByDefault(Invoke(controlled_malloc));
-        ON_CALL(mock_stdlib, free(_, _, _, _)).WillByDefault(Invoke(controlled_free));
+        ON_CALL(mock_stdlib, malloc(_, _, _, _)).WillByDefault(controlled_malloc);
+        ON_CALL(mock_stdlib, free(_, _, _, _)).WillByDefault(controlled_free);
     }
 
   private:
