@@ -92,6 +92,7 @@ void parse_on_thread(parse_opts_fn parse_opts, delete_fn delete_tree, get_item_f
         {
             result->value = value->valueint;
         }
+
         delete_tree(root);
     }
 }
@@ -127,6 +128,7 @@ TEST(cjsonJsoncDynamicLoadIntegrationTest, public_api_works_on_threads_after_dyn
     // [確認_正常系] - 動的読み込み後の 1 つ目のスレッドで解析が成功したこと。
     EXPECT_EQ(CJSON_APP_JSONC_OK, first_result.status);
     EXPECT_EQ(1, first_result.value); // [確認_正常系] - 1 つ目のスレッドの解析値が保持されたこと。
+
     // [確認_正常系] - 動的読み込み後の 2 つ目のスレッドで解析が成功したこと。
     EXPECT_EQ(CJSON_APP_JSONC_OK, second_result.status);
     EXPECT_EQ(2, second_result.value); // [確認_正常系] - 2 つ目のスレッドの解析値が保持されたこと。

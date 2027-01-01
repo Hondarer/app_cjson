@@ -22,10 +22,12 @@ std::string parseAndPrint(const char *input)
     {
         return std::string("<parse failed>");
     }
+
     char *text = cjson_app_cJSON_PrintUnformatted(root);
     std::string result = (text != nullptr) ? std::string(text) : std::string("<print failed>");
     cjson_app_cJSON_free(text);
     cjson_app_cJSON_Delete(root);
+
     return result;
 }
 
@@ -36,10 +38,12 @@ std::string printAndDelete(cJSON *item)
     {
         return std::string("<null item>");
     }
+
     char *text = cjson_app_cJSON_PrintUnformatted(item);
     std::string result = (text != nullptr) ? std::string(text) : std::string("<print failed>");
     cjson_app_cJSON_free(text);
     cjson_app_cJSON_Delete(item);
+
     return result;
 }
 
@@ -106,18 +110,25 @@ TEST_F(cjsonIntegerIntegrationTest, create_functions_emit_expected_text)
     // Assert
     // [確認_正常系] - INT8_MIN の項目に対する printAndDelete() の戻り値が "-128" であること。
     EXPECT_EQ(std::string("-128"), printAndDelete(cjson_app_cJSON_CreateInt8(INT8_MIN)));
+
     // [確認_正常系] - UINT8_MAX の項目に対する printAndDelete() の戻り値が "255" であること。
     EXPECT_EQ(std::string("255"), printAndDelete(cjson_app_cJSON_CreateUInt8(UINT8_MAX)));
+
     // [確認_正常系] - INT16_MIN の項目に対する printAndDelete() の戻り値が "-32768" であること。
     EXPECT_EQ(std::string("-32768"), printAndDelete(cjson_app_cJSON_CreateInt16(INT16_MIN)));
+
     // [確認_正常系] - UINT16_MAX の項目に対する printAndDelete() の戻り値が "65535" であること。
     EXPECT_EQ(std::string("65535"), printAndDelete(cjson_app_cJSON_CreateUInt16(UINT16_MAX)));
+
     // [確認_正常系] - INT32_MIN の項目に対する printAndDelete() の戻り値が "-2147483648" であること。
     EXPECT_EQ(std::string("-2147483648"), printAndDelete(cjson_app_cJSON_CreateInt32(INT32_MIN)));
+
     // [確認_正常系] - UINT32_MAX の項目に対する printAndDelete() の戻り値が "4294967295" であること。
     EXPECT_EQ(std::string("4294967295"), printAndDelete(cjson_app_cJSON_CreateUInt32(UINT32_MAX)));
+
     // [確認_正常系] - INT64_MIN の項目に対する printAndDelete() の戻り値が "-9223372036854775808" であること。
     EXPECT_EQ(std::string("-9223372036854775808"), printAndDelete(cjson_app_cJSON_CreateInt64(INT64_MIN)));
+
     // [確認_正常系] - UINT64_MAX の項目に対する printAndDelete() の戻り値が "18446744073709551615" であること。
     EXPECT_EQ(std::string("18446744073709551615"), printAndDelete(cjson_app_cJSON_CreateUInt64(UINT64_MAX)));
 }
@@ -132,6 +143,7 @@ TEST_F(cjsonIntegerIntegrationTest, get_value_checks_range_boundaries)
 
     // [状態確認] - 127 を指定した cjson_app_cJSON_CreateInt32() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, inRange);
+
     // [状態確認] - 128 を指定した cjson_app_cJSON_CreateInt32() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, outOfRange);
 
@@ -175,6 +187,7 @@ TEST_F(cjsonIntegerIntegrationTest, value_beyond_int64_requires_unsigned_getter)
     // Act
     // [手順] - int64_t の取得先を指定して cjson_app_cJSON_GetInt64Value() を呼び出す。
     cJSON_bool okSigned = cjson_app_cJSON_GetInt64Value(item, &signedValue);
+
     // [手順] - uint64_t の取得先を指定して cjson_app_cJSON_GetUInt64Value() を呼び出す。
     cJSON_bool okUnsigned = cjson_app_cJSON_GetUInt64Value(item, &unsignedValue);
 
@@ -196,6 +209,7 @@ TEST_F(cjsonIntegerIntegrationTest, get_value_works_for_plain_number)
     int8_t value = 0;
 
     ASSERT_NE(nullptr, item); // [状態確認] - cjson_app_cJSON_CreateNumber() の戻り値が nullptr 以外であること。
+
     // [状態確認] - cjson_app_cJSON_HasExactInteger() の戻り値が false であること。
     EXPECT_FALSE(cjson_app_cJSON_HasExactInteger(item));
 
@@ -231,8 +245,10 @@ TEST_F(cjsonIntegerIntegrationTest, legacy_fields_keep_previous_behavior)
     // [確認_正常系] - cjson_app_cJSON_GetObjectItemCaseSensitive() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, item);
     EXPECT_EQ(INT_MAX, item->valueint); // [確認_正常系] - item->valueint が INT_MAX であること。
+
     // [確認_正常系] - item->valuedouble が 9007199254740992.0 であること。(9007199254740993 が double の精度で丸められたことの確認)
     EXPECT_DOUBLE_EQ(9007199254740992.0, item->valuedouble);
+
     // [確認_正常系] - cjson_app_cJSON_GetNumberValue() の戻り値が 9007199254740992.0 であること。
     EXPECT_DOUBLE_EQ(9007199254740992.0, cjson_app_cJSON_GetNumberValue(item));
 
@@ -256,6 +272,7 @@ TEST_F(cjsonIntegerIntegrationTest, duplicate_keeps_exact_integer)
 
     // Assert
     ASSERT_NE(nullptr, copy); // [確認_正常系] - cjson_app_cJSON_Duplicate() の戻り値が nullptr 以外であること。
+
     // [確認_正常系] - 複製した項目に対する printAndDelete() の戻り値が "[9007199254740993]" であること。
     EXPECT_EQ(std::string("[9007199254740993]"), printAndDelete(copy));
 
@@ -268,13 +285,16 @@ TEST_F(cjsonIntegerIntegrationTest, compare_distinguishes_values_beyond_double_p
 {
     // Arrange
     cJSON *left = cjson_app_cJSON_CreateUInt64(18446744073709551615ULL); // [状態] - UINT64_MAX の項目を用意する。
+
     // [状態] - その 1 つ小さい値の項目を用意する。
     cJSON *right = cjson_app_cJSON_CreateUInt64(18446744073709551614ULL);
 
     // [状態確認] - UINT64_MAX を指定した cjson_app_cJSON_CreateUInt64() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, left);
+
     // [状態確認] - UINT64_MAX より 1 小さい値を指定した cjson_app_cJSON_CreateUInt64() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, right);
+
     // [状態確認] - right->valuedouble が left->valuedouble と一致すること。
     EXPECT_DOUBLE_EQ(left->valuedouble, right->valuedouble);
 
@@ -307,6 +327,7 @@ TEST_F(cjsonIntegerIntegrationTest, direct_field_write_falls_back_to_double_path
     cJSON *item = cjson_app_cJSON_CreateInt64(9007199254740993LL); // [状態] - 2^53+1 を保持する項目を用意する。
 
     ASSERT_NE(nullptr, item); // [状態確認] - cjson_app_cJSON_CreateInt64() の戻り値が nullptr 以外であること。
+
     // [状態確認] - 書き換え前の cjson_app_cJSON_HasExactInteger() の戻り値が true であること。
     EXPECT_TRUE(cjson_app_cJSON_HasExactInteger(item));
 
@@ -319,6 +340,7 @@ TEST_F(cjsonIntegerIntegrationTest, direct_field_write_falls_back_to_double_path
     // Assert
     // [確認_正常系] - 書き換え後の cjson_app_cJSON_HasExactInteger() の戻り値が false であること。
     EXPECT_FALSE(cjson_app_cJSON_HasExactInteger(item));
+
     // [確認_正常系] - 書き換え後の printAndDelete() の戻り値が "7" であること。
     EXPECT_EQ(std::string("7"), printAndDelete(item));
 }
@@ -334,6 +356,7 @@ TEST_F(cjsonIntegerIntegrationTest, apply_patches_replaces_exact_integer)
 
     // [状態確認] - 対象を解析した cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, object);
+
     // [状態確認] - パッチを解析した cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, patches);
 
@@ -345,6 +368,7 @@ TEST_F(cjsonIntegerIntegrationTest, apply_patches_replaces_exact_integer)
 
     // Assert
     EXPECT_EQ(0, status); // [確認_正常系] - cjson_app_cJSONUtils_ApplyPatches() の戻り値が 0 であること。
+
     // [確認_正常系] - パッチ適用後の printAndDelete() の戻り値が "{\"v\":123}" であること。
     EXPECT_EQ(std::string("{\"v\":123}"), printAndDelete(object));
 

@@ -57,6 +57,7 @@ std::atomic<size_t> unknown_free_count(0U);
 void update_maximum_parser_allocations(ParseBarrier *barrier)
 {
     barrier->active_parser_allocations++;
+
     if (barrier->active_parser_allocations > barrier->maximum_parser_allocations)
     {
         barrier->maximum_parser_allocations = barrier->active_parser_allocations;
@@ -67,10 +68,12 @@ void *controlled_malloc(const char *file, const int line, const char *func, size
 {
     allocation_plan.call_count++;
     allocation_plan.requested_sizes.push_back(size);
+
     if (allocation_plan.call_count == allocation_plan.fail_call)
     {
         return nullptr;
     }
+
     if ((allocation_plan.fail_size_count != 0U) && (size == allocation_plan.fail_size))
     {
         allocation_plan.fail_size_count--;
@@ -82,6 +85,7 @@ void *controlled_malloc(const char *file, const int line, const char *func, size
     {
         return nullptr;
     }
+
     {
         std::lock_guard<std::mutex> guard(allocation_map_mutex);
         allocation_sizes[allocated] = size;
@@ -92,6 +96,7 @@ void *controlled_malloc(const char *file, const int line, const char *func, size
     {
         std::unique_lock<std::mutex> guard(barrier->mutex);
         update_maximum_parser_allocations(barrier);
+
         if (allocation_plan.barrier_role == 1)
         {
             barrier->first_blocked = true;
@@ -103,6 +108,7 @@ void *controlled_malloc(const char *file, const int line, const char *func, size
             barrier->second_parser_allocation = true;
             barrier->condition.notify_all();
         }
+
         barrier->active_parser_allocations--;
     }
 
@@ -113,6 +119,7 @@ void controlled_free(const char *file, const int line, const char *func, void *p
 {
     size_t size = 0U;
     bool found = false;
+
     {
         std::lock_guard<std::mutex> guard(allocation_map_mutex);
         auto allocation = allocation_sizes.find(pointer);
@@ -128,6 +135,7 @@ void controlled_free(const char *file, const int line, const char *func, void *p
     {
         const unsigned char *bytes = static_cast<const unsigned char *>(pointer);
         bool wiped = true;
+
         for (size_t index = 0U; index < size; index++)
         {
             if (bytes[index] != 0U)
@@ -136,7 +144,9 @@ void controlled_free(const char *file, const int line, const char *func, void *p
                 break;
             }
         }
+
         wipe_count.fetch_add(1U);
+
         if (!wiped)
         {
             wipe_failure_count.fetch_add(1U);
@@ -175,6 +185,7 @@ ParseOutcome parse_with_status(const char *text, bool store_offset = true)
     ParseOutcome outcome;
     size_t *offset = store_offset ? &outcome.offset : nullptr;
     outcome.root = cjson_app_cJSON_ParseJSONCWithLengthOpts(text, std::strlen(text), &outcome.status, offset);
+
     return outcome;
 }
 
@@ -182,6 +193,7 @@ ThreadOutcome parse_value(bool use_new_api, const char *text)
 {
     ThreadOutcome outcome;
     cJSON *root = nullptr;
+
     if (use_new_api)
     {
         cjson_app_jsonc_status status = CJSON_APP_JSONC_INVALID_ARGUMENT;
@@ -195,6 +207,7 @@ ThreadOutcome parse_value(bool use_new_api, const char *text)
     }
 
     outcome.allocation_failures = cjson_jsonc_test_allocation_failure_count();
+
     if (root != nullptr)
     {
         cJSON *value = cjson_app_cJSON_GetObjectItemCaseSensitive(root, "v");
@@ -202,8 +215,10 @@ ThreadOutcome parse_value(bool use_new_api, const char *text)
         {
             outcome.value = value->valueint;
         }
+
         cjson_app_cJSON_Delete(root);
     }
+
     return outcome;
 }
 
@@ -217,10 +232,12 @@ std::vector<size_t> record_successful_allocations(const char *text)
     reset_allocation_plan();
     ParseOutcome outcome = parse_with_status(text);
     std::vector<size_t> sizes = allocation_plan.requested_sizes;
+
     if (outcome.root != nullptr)
     {
         cjson_app_cJSON_Delete(outcome.root);
     }
+
     return sizes;
 }
 
@@ -252,6 +269,7 @@ struct ConcurrentResult
 cJSON *parse_with_api(ParseApi api, const char *text, cjson_app_jsonc_status *status)
 {
     cJSON *root = nullptr;
+
     if (api == ParseApi::jsonc_opts)
     {
         root = cjson_app_cJSON_ParseJSONCWithLengthOpts(text, std::strlen(text), status, nullptr);
@@ -266,6 +284,7 @@ cJSON *parse_with_api(ParseApi api, const char *text, cjson_app_jsonc_status *st
         root = cjson_app_cJSON_Parse(text);
         *status = (root == nullptr) ? CJSON_APP_JSONC_SYNTAX_ERROR : CJSON_APP_JSONC_OK;
     }
+
     return root;
 }
 
@@ -279,6 +298,7 @@ void summarize_side(cJSON *root, SideOutcome *outcome)
         {
             outcome->value = value->valueint;
         }
+
         cjson_app_cJSON_Delete(root);
     }
 }
@@ -292,6 +312,7 @@ size_t direct_error_offset(const char *text)
         cjson_app_cJSON_Delete(root);
         return SIZE_MAX;
     }
+
     return text_index(text, cjson_app_cJSON_GetErrorPtr());
 }
 
@@ -325,6 +346,7 @@ ConcurrentResult run_concurrent_pair(ParseApi first_api, const char *first_text,
         result.first_blocked =
             barrier.condition.wait_for(guard, std::chrono::seconds(10), [&barrier]() { return barrier.first_blocked; });
     }
+
     if (result.first_blocked)
     {
         std::thread second(
@@ -350,6 +372,7 @@ ConcurrentResult run_concurrent_pair(ParseApi first_api, const char *first_text,
             barrier.release_first = true;
             barrier.condition.notify_all();
         }
+
         first.join();
         second.join();
     }
@@ -360,10 +383,13 @@ ConcurrentResult run_concurrent_pair(ParseApi first_api, const char *first_text,
             barrier.release_first = true;
             barrier.condition.notify_all();
         }
+
         first.join();
         result.maximum_parser_allocations = barrier.maximum_parser_allocations;
     }
+
     parse_barrier.store(nullptr);
+
     return result;
 }
 
@@ -424,13 +450,17 @@ TEST_F(cjsonJsoncTest, reports_success_and_syntax_positions)
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, line.status); // [確認_異常系] - 構文エラーを返すこと。
     EXPECT_EQ(2U, line.offset);                           // [確認_異常系] - "{,}" の解析を止めた位置が 2 であること。
     EXPECT_EQ('}', first_line[line.offset]);              // [確認_異常系] - 停止位置が閉じ括弧を指すこと。
+
     // [確認_異常系] - コメントの後ろの解析停止位置が閉じ括弧であること。
     EXPECT_EQ('}', after_comment[commented.offset]);
+
     // [確認_異常系] - コメントを含む入力でも位置が元の入力と一致すること。
     EXPECT_EQ(text_index(after_comment, comment_comma) + 1U, commented.offset);
+
     // [確認_異常系] - 末尾カンマ後の誤り位置が元の入力と一致すること。
     EXPECT_EQ(text_index(after_comma, trailing_bad), comma.offset);
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, block.status); // [確認_異常系] - 未閉鎖コメントを構文エラーとして返すこと。
+
     // [確認_異常系] - 未閉鎖コメントの開始位置を返すこと。
     EXPECT_EQ(text_index(unclosed, comment_start), block.offset);
     EXPECT_EQ(std::strlen(missing_brace), brace.offset); // [確認_異常系] - 閉じ括弧不足の位置が入力の終端であること。
@@ -462,10 +492,13 @@ TEST_F(cjsonJsoncTest, reports_nested_stop_position)
 
     // Assert
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, object.status); // [確認_異常系] - オブジェクトの構文エラーを返すこと。
+
     // [確認_異常系] - オブジェクトを解析停止位置で報告すること。
     EXPECT_EQ(text_index(object_value, object_bad), object.offset);
+
     // [確認_異常系] - 配列の不正な要素の位置を報告すること。
     EXPECT_EQ(text_index(array_value, array_bad), array.offset);
+
     // [確認_異常系] - 不正なエスケープの解析停止位置を報告すること。
     EXPECT_EQ(text_index(bad_escape, escape_quote) + 1U, escape.offset);
     EXPECT_EQ('\\', bad_escape[escape.offset]); // [確認_異常系] - 不正なエスケープの位置がバックスラッシュであること。
@@ -497,13 +530,16 @@ TEST_F(cjsonJsoncTest, rejects_invalid_arguments)
     EXPECT_EQ(nullptr, missing_status);         // [確認_異常系] - status が NULL の場合に NULL を返すこと。
     EXPECT_EQ(0U, offset_after_missing_status); // [確認_異常系] - status が NULL でも位置を 0 にすること。
     EXPECT_EQ(nullptr, missing_value);          // [確認_異常系] - value が NULL の場合に NULL を返すこと。
+
     // [確認_異常系] - value が NULL の場合の種別を返すこと。
     EXPECT_EQ(CJSON_APP_JSONC_INVALID_ARGUMENT, missing_value_status);
     EXPECT_EQ(0U, offset);        // [確認_異常系] - 引数エラーの位置を 0 にすること。
     EXPECT_EQ(nullptr, too_long); // [確認_異常系] - SIZE_MAX の長さを拒否すること。
+
     // [確認_異常系] - SIZE_MAX の長さを引数エラーとして返すこと。
     EXPECT_EQ(CJSON_APP_JSONC_INVALID_ARGUMENT, too_long_status);
     EXPECT_EQ(nullptr, embedded_nul); // [確認_異常系] - 入力途中の NUL を拒否すること。
+
     // [確認_異常系] - 入力途中の NUL を引数エラーとして返すこと。
     EXPECT_EQ(CJSON_APP_JSONC_INVALID_ARGUMENT, embedded_status);
 }
@@ -519,6 +555,7 @@ TEST_F(cjsonJsoncTest, returns_out_of_memory_for_element_and_exact_integer)
     std::vector<size_t> integer_allocations = record_successful_allocations(integer_text);
     std::vector<size_t> exact_integer_ordinals;
     const size_t exact_integer_allocation_size = header_size + std::strlen("9007199254740993") + 1U;
+
     for (size_t index = 0U; index < integer_allocations.size(); index++)
     {
         if (integer_allocations[index] == exact_integer_allocation_size)
@@ -529,8 +566,10 @@ TEST_F(cjsonJsoncTest, returns_out_of_memory_for_element_and_exact_integer)
 
     // Pre-Assert
     ASSERT_GT(object_allocations.size(), 1U); // [状態確認] - 正規化後に cJSON の要素を確保すること。
+
     // [状態確認] - 2 回目の確保が cJSON 要素のサイズであること。
     ASSERT_EQ(header_size + sizeof(cJSON), object_allocations[1U]);
+
     // [状態確認] - 整数トークン用一時領域、整数変換用一時文字列、保存文字列を確保すること。
     ASSERT_EQ(3U, exact_integer_ordinals.size());
 
@@ -555,15 +594,19 @@ TEST_F(cjsonJsoncTest, returns_out_of_memory_for_element_and_exact_integer)
 
     // Assert
     EXPECT_EQ(nullptr, element.root); // [確認_異常系] - 要素確保失敗時に解析結果を返さないこと。
+
     // [確認_異常系] - 要素確保失敗をメモリ不足として返すこと。
     EXPECT_EQ(CJSON_APP_JSONC_OUT_OF_MEMORY, element.status);
     EXPECT_EQ(nullptr, integer_token.root); // [確認_異常系] - 整数トークン用一時領域の確保失敗時に結果を返さないこと。
+
     // [確認_異常系] - 整数トークン用一時領域の確保失敗をメモリ不足として返すこと。
     EXPECT_EQ(CJSON_APP_JSONC_OUT_OF_MEMORY, integer_token.status);
     EXPECT_EQ(nullptr, integer_temporary.root); // [確認_異常系] - 整数一時文字列の確保失敗時に結果を返さないこと。
+
     // [確認_異常系] - 一時文字列の確保失敗をメモリ不足として返すこと。
     EXPECT_EQ(CJSON_APP_JSONC_OUT_OF_MEMORY, integer_temporary.status);
     EXPECT_EQ(nullptr, integer_stored.root); // [確認_異常系] - 整数保存文字列の確保失敗時に結果を返さないこと。
+
     // [確認_異常系] - 保存文字列の確保失敗をメモリ不足として返すこと。
     EXPECT_EQ(CJSON_APP_JSONC_OUT_OF_MEMORY, integer_stored.status);
     EXPECT_EQ(nullptr, legacy_result);               // [確認_異常系] - 旧 API も解析中の確保失敗を NULL で返すこと。
@@ -588,6 +631,7 @@ TEST_F(cjsonJsoncTest, parses_concurrently_with_thread_local_error_positions)
     // Pre-Assert
     // [状態確認] - 先行の入力が直接の解析で構文エラーになること。
     ASSERT_LT(first_error_offset, std::strlen(direct_broken_first));
+
     // [状態確認] - 後続の入力が直接の解析で構文エラーになること。
     ASSERT_LT(second_error_offset, std::strlen(direct_broken_second));
 
@@ -601,35 +645,49 @@ TEST_F(cjsonJsoncTest, parses_concurrently_with_thread_local_error_positions)
 
     // Assert
     EXPECT_TRUE(jsonc_and_direct.first_blocked); // [確認_正常系] - JSONC の解析が cJSON 本体の中の確保で止まったこと。
+
     // [確認_正常系] - 先行の解析の途中で、後続の直接の解析が完了すること。
     EXPECT_TRUE(jsonc_and_direct.second_parsed_while_first_blocked);
+
     // [確認_正常系] - 2 つの解析が cJSON 本体の中で重なったこと。
     EXPECT_EQ(2, jsonc_and_direct.maximum_parser_allocations);
     EXPECT_EQ(CJSON_APP_JSONC_OK, jsonc_and_direct.first.status); // [確認_正常系] - JSONC の解析が成功すること。
     EXPECT_EQ(1, jsonc_and_direct.first.value);                   // [確認_正常系] - JSONC の解析の値が保たれること。
+
     // [確認_正常系] - 後続の失敗の位置が、成功したスレッドに見えないこと。
     EXPECT_EQ(nullptr, jsonc_and_direct.first.error_pointer);
+
     // [確認_異常系] - 直接の解析が構文エラーになること。
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, jsonc_and_direct.second.status);
+
     // [確認_異常系] - 失敗したスレッドが自分の入力の位置を読むこと。
     EXPECT_EQ(direct_broken_second + second_error_offset, jsonc_and_direct.second.error_pointer);
+
     // [確認_正常系] - 先行の直接の解析が cJSON 本体の中の確保で止まったこと。
     EXPECT_TRUE(direct_and_direct.first_blocked);
+
     // [確認_正常系] - 先行の解析の途中で、後続の直接の解析が完了すること。
     EXPECT_TRUE(direct_and_direct.second_parsed_while_first_blocked);
+
     // [確認_正常系] - 2 つの直接の解析が cJSON 本体の中で重なったこと。
     EXPECT_EQ(2, direct_and_direct.maximum_parser_allocations);
+
     // [確認_異常系] - 先行の直接の解析が構文エラーになること。
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, direct_and_direct.first.status);
+
     // [確認_異常系] - 先行のスレッドが自分の入力の位置を読むこと。
     EXPECT_EQ(direct_broken_first + first_error_offset, direct_and_direct.first.error_pointer);
+
     // [確認_異常系] - 後続の直接の解析が構文エラーになること。
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, direct_and_direct.second.status);
+
     // [確認_異常系] - 先行の失敗の後でも、後続のスレッドが自分の入力の位置を読むこと。
     EXPECT_EQ(direct_broken_second + second_error_offset, direct_and_direct.second.error_pointer);
     EXPECT_TRUE(legacy_and_jsonc.first_blocked); // [確認_正常系] - 旧 API の解析が cJSON 本体の中の確保で止まったこと。
+
     // [確認_正常系] - 旧 API の解析の途中で、新 API の解析が完了すること。
     EXPECT_TRUE(legacy_and_jsonc.second_parsed_while_first_blocked);
+
     // [確認_正常系] - 新旧の JSONC の解析が cJSON 本体の中で重なったこと。
     EXPECT_EQ(2, legacy_and_jsonc.maximum_parser_allocations);
     EXPECT_EQ(CJSON_APP_JSONC_OK, legacy_and_jsonc.first.status);  // [確認_正常系] - 旧 API の解析が成功すること。
@@ -688,6 +746,7 @@ TEST_F(cjsonJsoncTest, recovers_after_syntax_and_allocation_errors)
 
     // Assert
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, syntax.status); // [確認_異常系] - 構文エラーを返したこと。
+
     // [確認_異常系] - 確保失敗をメモリ不足として返したこと。
     EXPECT_EQ(CJSON_APP_JSONC_OUT_OF_MEMORY, allocation.status);
     ASSERT_NE(nullptr, recovered.root);            // [確認_正常系] - エラーの後に次の解析が完了すること。
@@ -709,6 +768,7 @@ TEST_F(cjsonJsoncTest, wipes_owned_memory_before_free)
     std::vector<size_t> integer_allocations = record_successful_allocations(integer_text);
     std::vector<size_t> integer_ordinals;
     const size_t exact_integer_size = header_size + std::strlen("9007199254740993") + 1U;
+
     for (size_t index = 0U; index < integer_allocations.size(); index++)
     {
         if (integer_allocations[index] == exact_integer_size)
@@ -731,6 +791,7 @@ TEST_F(cjsonJsoncTest, wipes_owned_memory_before_free)
     ParseOutcome syntax = parse_with_status(syntax_text, false);
     const size_t syntax_wipes = wipe_count.load();
     size_t allocation_failures = 0U;
+
     for (size_t ordinal = 1U; ordinal <= valid_allocations.size(); ordinal++)
     {
         reset_allocation_plan();
@@ -743,6 +804,7 @@ TEST_F(cjsonJsoncTest, wipes_owned_memory_before_free)
     }
 
     size_t integer_failures = 0U;
+
     for (size_t ordinal : integer_ordinals)
     {
         reset_allocation_plan();
@@ -773,15 +835,20 @@ TEST_F(cjsonJsoncTest, wipes_owned_memory_before_free)
     EXPECT_EQ(before_direct_free + 1U, after_direct_free);
     EXPECT_EQ(CJSON_APP_JSONC_SYNTAX_ERROR, syntax.status); // [確認_異常系] - パスフレーズ後の構文エラーを返したこと。
     EXPECT_GT(syntax_wipes, after_direct_free); // [確認_異常系] - 構文エラーの部分木と正規化領域を解放したこと。
+
     // [確認_異常系] - 各 N 回目の確保失敗をメモリ不足として返したこと。
     EXPECT_EQ(valid_allocations.size(), allocation_failures);
+
     // [確認_異常系] - 整数トークン用と整数変換用の一時領域、保存文字列の失敗を返したこと。
     EXPECT_EQ(3U, integer_failures);
+
     // [確認_異常系] - 正規化用領域の確保失敗を返したこと。
     EXPECT_EQ(CJSON_APP_JSONC_OUT_OF_MEMORY, normalization.status);
+
     // [確認_異常系] - 正規化領域の確保前には解放領域がないこと。
     EXPECT_EQ(normalization_wipes_before, normalization_wipes);
     EXPECT_TRUE(replaced); // [確認_正常系] - 値の置き換えが成功したこと。
+
     // [確認_正常系] - すべての解放領域が free() の直前に全バイト 0 だったこと。
     EXPECT_EQ(0U, wipe_failure_count.load());
 
@@ -809,12 +876,14 @@ TEST_F(cjsonJsoncTest, checks_alignment_overflow_and_direct_cjson)
 
     // Assert
     ASSERT_NE(nullptr, aligned); // [確認_正常系] - 1 byte を確保できること。
+
     // [確認_正常系] - 確保領域が max_align_t に整列すること。
     EXPECT_EQ(0U, reinterpret_cast<std::uintptr_t>(aligned) % alignof(std::max_align_t));
     ASSERT_NE(nullptr, zero);                     // [確認_正常系] - 0 byte の確保も解放可能な領域を返すこと。
     EXPECT_EQ(before_null_free, after_null_free); // [確認_正常系] - NULL の解放で標準 free() を呼ばないこと。
     EXPECT_EQ(nullptr, overflow);                 // [確認_異常系] - サイズ加算がオーバーフローする確保を拒否すること。
     ASSERT_NE(nullptr, parsed);                   // [確認_正常系] - オーバーフローの後も直接解析できること。
+
     // [確認_正常系] - 直接解析した文字列値が保持されること。
     EXPECT_STREQ("cjson", cjson_app_cJSON_GetStringValue(cjson_app_cJSON_GetObjectItemCaseSensitive(parsed, "name")));
     EXPECT_TRUE(added);                            // [確認_正常系] - 直接生成した木へ項目を追加できること。

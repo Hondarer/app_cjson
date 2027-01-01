@@ -22,6 +22,7 @@ MOCK_CJSON_RET(cJSON *, cJSON_ParseWithOpts, cjson_app_cJSON_ParseWithOpts, (con
 MOCK_CJSON_RET(cJSON *, cJSON_ParseWithLengthOpts, cjson_app_cJSON_ParseWithLengthOpts, (const char *value, size_t buffer_length, const char **return_parse_end,
                 cJSON_bool require_null_terminated), (value, buffer_length, return_parse_end, require_null_terminated), (const char *caller_file, int caller_line, const char *caller_function, const char *value, size_t buffer_length, const char **return_parse_end,
                 cJSON_bool require_null_terminated), (caller_file, caller_line, caller_function, testfw::mockTraceAddress(value), buffer_length, return_parse_end, require_null_terminated), (_, _, _, _, _, _, _))
+
 /* cJSON_JSONC.h */
 MOCK_CJSON_RET(cJSON *, cJSON_ParseJSONCWithLength, cjson_app_cJSON_ParseJSONCWithLength, (const char *value, size_t buffer_length), (value, buffer_length), (const char *caller_file, int caller_line, const char *caller_function, const char *value, size_t buffer_length), (caller_file, caller_line, caller_function, testfw::mockTraceAddress(value), buffer_length), (_, _, _, _, _))
 MOCK_CJSON_RET(cJSON *, cJSON_ParseJSONCWithLengthOpts, cjson_app_cJSON_ParseJSONCWithLengthOpts, (const char *value, size_t buffer_length, cjson_app_jsonc_status *status,
@@ -134,4 +135,5 @@ MOCK_CJSON_RET(cJSON *, cJSONUtils_GenerateMergePatchCaseSensitive, cjson_app_cJ
 MOCK_CJSON_RET(char *, cJSONUtils_FindPointerFromObjectTo, cjson_app_cJSONUtils_FindPointerFromObjectTo, (const cJSON *const object, const cJSON *const target), (object, target), (const char *caller_file, int caller_line, const char *caller_function, const cJSON *const object, const cJSON *const target), (caller_file, caller_line, caller_function, object, target), (_, _, _, _, _))
 MOCK_CJSON_VOID(void, cJSONUtils_SortObject, cjson_app_cJSONUtils_SortObject, (cJSON *const object), (object), (const char *caller_file, int caller_line, const char *caller_function, cJSON *const object), (caller_file, caller_line, caller_function, object), (_, _, _, _))
 MOCK_CJSON_VOID(void, cJSONUtils_SortObjectCaseSensitive, cjson_app_cJSONUtils_SortObjectCaseSensitive, (cJSON *const object), (object), (const char *caller_file, int caller_line, const char *caller_function, cJSON *const object), (caller_file, caller_line, caller_function, object), (_, _, _, _))
+
 /* clang-format on */
