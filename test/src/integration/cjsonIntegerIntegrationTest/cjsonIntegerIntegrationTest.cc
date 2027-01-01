@@ -49,8 +49,8 @@ std::string printAndDelete(cJSON *item)
 TEST_F(cjsonIntegerIntegrationTest, roundtrip_keeps_integers_beyond_double_precision)
 {
     // Arrange
-    const char *input = "[9007199254740993,-9223372036854775808,9223372036854775807,18446744073709551615]";
     // [状態] - 2^53+1、INT64_MIN、INT64_MAX、UINT64_MAX を含む JSON 配列を用意する。
+    const char *input = "[9007199254740993,-9223372036854775808,9223372036854775807,18446744073709551615]";
 
     // Pre-Assert
 
@@ -328,8 +328,9 @@ TEST_F(cjsonIntegerIntegrationTest, apply_patches_replaces_exact_integer)
 {
     // Arrange
     cJSON *object = cjson_app_cJSON_Parse("{\"v\":9007199254740993}"); // [状態] - 2^53+1 を値に持つ対象を用意する。
-    cJSON *patches = cjson_app_cJSON_Parse("[{\"op\":\"replace\",\"path\":\"/v\",\"value\":123}]");
+
     // [状態] - v を 123 へ差し替える JSON Patch を用意する。
+    cJSON *patches = cjson_app_cJSON_Parse("[{\"op\":\"replace\",\"path\":\"/v\",\"value\":123}]");
 
     // [状態確認] - 対象を解析した cjson_app_cJSON_Parse() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, object);
